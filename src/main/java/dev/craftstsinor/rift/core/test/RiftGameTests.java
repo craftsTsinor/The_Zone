@@ -9,6 +9,7 @@ import dev.craftstsinor.rift.difficulty.DifficultyProfiles;
 import dev.craftstsinor.rift.difficulty.DifficultyRules;
 import dev.craftstsinor.rift.difficulty.DifficultyRules.Result;
 import dev.craftstsinor.rift.difficulty.DifficultyState;
+import dev.craftstsinor.rift.survival.test.SurvivalGameTests;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -42,6 +43,7 @@ public final class RiftGameTests {
         fn("difficulty_rules", RiftGameTests::rules);
         fn("difficulty_lowest_used", RiftGameTests::lowestUsed);
         fn("combat_detection", RiftGameTests::combatDetection);
+        SurvivalGameTests.register(RiftGameTests::fn);
         FUNCTIONS.register(modBus);
         modBus.addListener(RiftGameTests::registerTests);
     }

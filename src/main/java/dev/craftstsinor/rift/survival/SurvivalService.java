@@ -1,0 +1,314 @@
+package dev.craftstsinor.rift.survival;
+
+import dev.craftstsinor.rift.config.RiftConfig;
+import dev.craftstsinor.rift.core.Rift;
+import dev.craftstsinor.rift.difficulty.DifficultyLever;
+import dev.craftstsinor.rift.difficulty.DifficultyProfiles;
+import dev.craftstsinor.rift.difficulty.DifficultyService;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.food.FoodData;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/**
+ * Server side of the survival meters. Other systems change meters only through the static methods
+ * here ({@link #addThirst}, {@link #addRadiation}...), never by touching {@link SurvivalData} directly.
+ */
+@EventBusSubscriber(modid = Rift.MODID)
+public final class SurvivalService {
+    /** Vanilla food level we hold the player at: below 18 (no free regeneration) and above 6 (sprinting allowed). */
+    public static final int PINNED_FOOD = 17;
+    /** Vanilla food level while out of stamina: at 6 or less the client itself refuses to sprint. */
+    public static final int EXHAUSTED_FOOD = 6;
+    private static final Identifier FATIGUE_SLOW_ID = Rift.id("fatigue_slowdown");
+    private static final int SYNC_INTERVAL = 4;
+
+    private SurvivalService() {
+    }
+
+    public static boolean enabled() {
+        return RiftConfig.SURVIVAL_ENABLED.get();
+    }
+
+    public static SurvivalData get(ServerPlayer player) {
+        return player.getData(SurvivalRegistries.DATA);
+    }
+
+    /** Players the meters apply to: alive, in survival or adventure mode. */
+    public static boolean applies(ServerPlayer player) {
+        return enabled() && player.isAlive() && !player.isCreative() && !player.isSpectator();
+    }
+
+    public static SurvivalTuning tuning(ServerPlayer player) {
+        return SurvivalTuning.from(DifficultyService.profile(player.level().getServer()));
+    }
+
+    // ---- API for other systems ----
+
+    public static void addThirst(ServerPlayer player, float amount) {
+        SurvivalData d = get(player);
+        d.setThirst(d.thirst() + amount);
+    }
+
+    public static void addHunger(ServerPlayer player, float amount) {
+        SurvivalData d = get(player);
+        d.setHunger(d.hunger() + amount);
+    }
+
+    public static void addFatigue(ServerPlayer player, float amount) {
+        SurvivalData d = get(player);
+        d.setFatigue(d.fatigue() + amount);
+    }
+
+    public static void addStamina(ServerPlayer player, float amount) {
+        SurvivalData d = get(player);
+        d.setStamina(d.stamina() + amount);
+        if (amount < 0 && d.stamina() <= 0f) {
+            d.setExhausted(true);
+        }
+    }
+
+    /** Radiation from the world (zones, water, anomalies). Scaled by the difficulty's radiation rate. */
+    public static void addRadiation(ServerPlayer player, float amount) {
+        SurvivalData d = get(player);
+        double mult = amount > 0 ? DifficultyService.value(player.level().getServer(), DifficultyLever.RADIATION_RATE_MULT) : 1.0;
+        d.setRadiation((float) (d.radiation() + amount * mult));
+    }
+
+    /** Starts or worsens bleeding by the given number of levels. */
+    public static void addBleeding(ServerPlayer player, int levels) {
+        SurvivalData d = get(player);
+        d.setBleeding(d.bleeding() + levels);
+    }
+
+    // ---- Tick ----
+
+    @SubscribeEvent
+    static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!applies(player) || !DifficultyProfiles.isLoaded()) {
+            removeSlowdown(player);
+            if (enabled()) {
+                syncIfDirty(player, get(player));
+            }
+            return;
+        }
+        tick(player);
+    }
+
+    /** One survival tick for a player. Public so GameTests can run it on a fake player. */
+    public static void tick(ServerPlayer player) {
+        SurvivalData d = get(player);
+        SurvivalTuning t = tuning(player);
+        double dx = player.getX() - d.lastX;
+        double dz = player.getZ() - d.lastZ;
+        d.lastX = player.getX();
+        d.lastZ = player.getZ();
+        boolean moving = dx * dx + dz * dz > 1.0e-4;
+        boolean sprinting = player.isSprinting() && moving;
+        boolean resting = player.isSleeping() || player.isCrouching() || !moving;
+        SurvivalRules.Damage damage = SurvivalRules.tick(d, t, new SurvivalRules.Activity(sprinting, moving, resting));
+        if (d.exhausted() && player.isSprinting()) {
+            player.setSprinting(false);
+        }
+        pinVanillaFood(player, d);
+        applySlowdown(player, SurvivalRules.fatigueSlowdown(d.fatigue(), t));
+        applyDizziness(player, d, t);
+        if (damage.any()) {
+            ServerLevel level = player.level();
+            hurt(player, level, damage.starvation(), player.damageSources().starve());
+            hurt(player, level, damage.dehydration(), source(player, SurvivalRegistries.DEHYDRATION));
+            hurt(player, level, damage.bleeding(), source(player, SurvivalRegistries.BLEEDING));
+            hurt(player, level, damage.radiation(), source(player, SurvivalRegistries.RADIATION));
+        }
+        syncIfDirty(player, d);
+    }
+
+    private static DamageSource source(ServerPlayer player, ResourceKey<DamageType> key) {
+        return player.damageSources().source(key);
+    }
+
+    private static void hurt(ServerPlayer player, ServerLevel level, float amount, DamageSource source) {
+        if (amount > 0 && player.isAlive()) {
+            player.hurtServer(level, source, amount);
+        }
+    }
+
+    /**
+     * Vanilla food is replaced by the Rift meters. Holding vanilla food at a fixed level switches off its
+     * free health regeneration and its own hunger, and lets us block sprinting the vanilla way when out of stamina.
+     */
+    public static void pinVanillaFood(ServerPlayer player, SurvivalData d) {
+        FoodData food = player.getFoodData();
+        food.setFoodLevel(d.exhausted() ? EXHAUSTED_FOOD : PINNED_FOOD);
+        food.setSaturation(0f);
+    }
+
+    private static void applySlowdown(ServerPlayer player, double slowdown) {
+        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        if (slowdown <= 0) {
+            speed.removeModifier(FATIGUE_SLOW_ID);
+        } else {
+            AttributeModifier current = speed.getModifier(FATIGUE_SLOW_ID);
+            if (current == null || Math.abs(current.amount() + slowdown) > 1e-3) {
+                speed.addOrUpdateTransientModifier(new AttributeModifier(FATIGUE_SLOW_ID, -slowdown, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            }
+        }
+    }
+
+    private static void removeSlowdown(ServerPlayer player) {
+        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            speed.removeModifier(FATIGUE_SLOW_ID);
+        }
+    }
+
+    /** Severe dehydration makes you dizzy (vanilla nausea, without an effect icon). */
+    private static void applyDizziness(ServerPlayer player, SurvivalData d, SurvivalTuning t) {
+        if (d.thirst() < t.thirstStage2() && player.tickCount % 40 == 0) {
+            player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 0, true, false, false));
+        }
+    }
+
+    private static void syncIfDirty(ServerPlayer player, SurvivalData d) {
+        if (d.syncCooldown > 0) {
+            d.syncCooldown--;
+        }
+        if (d.dirty && d.syncCooldown == 0) {
+            d.dirty = false;
+            d.syncCooldown = SYNC_INTERVAL;
+            player.syncData(SurvivalRegistries.DATA);
+        }
+    }
+
+    // ---- Events that change meters ----
+
+    @SubscribeEvent
+    static void onJump(LivingEvent.LivingJumpEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && applies(player)) {
+            addStamina(player, (float) -RiftConfig.STAMINA_JUMP_COST.get());
+        }
+    }
+
+    @SubscribeEvent
+    static void onAttack(AttackEntityEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && applies(player)) {
+            addStamina(player, (float) -RiftConfig.STAMINA_MELEE_COST.get());
+        }
+    }
+
+    @SubscribeEvent
+    static void onDamaged(LivingDamageEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !applies(player)) {
+            return;
+        }
+        DamageSource src = event.getSource();
+        boolean wound = src.getDirectEntity() instanceof Projectile
+                || (src.getEntity() instanceof LivingEntity attacker && attacker != player && src.getDirectEntity() == attacker);
+        if (wound && event.getHealthDamage() >= RiftConfig.BLEED_MIN_DAMAGE.get()
+                && player.getRandom().nextDouble() < RiftConfig.BLEED_CHANCE.get()) {
+            addBleeding(player, 1);
+        }
+    }
+
+    @SubscribeEvent
+    static void onSleepFinished(SleepFinishedTimeEvent event) {
+        if (!enabled() || !(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        for (ServerPlayer player : level.players()) {
+            if (player.isSleeping()) {
+                get(player).setFatigue(0f);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    static void onFinishUsing(LivingEntityUseItemEvent.Finish event) {
+        if (event.getEntity() instanceof ServerPlayer player && applies(player)) {
+            consume(player, event.getItem());
+        }
+    }
+
+    /** Applies what eating, drinking or using this stack does. Public for GameTests. */
+    public static void consume(ServerPlayer player, ItemStack stack) {
+        SurvivalData d = get(player);
+        ConsumableEffect effect = Consumables.get(stack.getItem());
+        if (effect != null && effect.waterPotionOnly()) {
+            PotionContents potion = stack.get(DataComponents.POTION_CONTENTS);
+            if (potion == null || !potion.is(Potions.WATER)) {
+                effect = null;
+            }
+        }
+        if (effect != null) {
+            apply(player, d, effect);
+        } else {
+            FoodProperties food = stack.get(DataComponents.FOOD);
+            if (food != null) {
+                d.setHunger((float) (d.hunger() + food.nutrition() * RiftConfig.HUNGER_PER_VANILLA_NUTRITION.get()));
+            }
+        }
+        // Vanilla eating just raised the vanilla food level; put it back so it can't regenerate health.
+        pinVanillaFood(player, d);
+        syncIfDirty(player, d);
+    }
+
+    static void apply(ServerPlayer player, SurvivalData d, ConsumableEffect e) {
+        d.setHunger(d.hunger() + e.hunger());
+        d.setThirst(d.thirst() + e.thirst());
+        d.setFatigue(d.fatigue() + e.fatigue());
+        d.setStamina(d.stamina() + e.stamina());
+        if (e.radiation() != 0) {
+            addRadiation(player, e.radiation());
+        }
+        if (e.heal() > 0) {
+            player.heal(e.heal());
+        }
+        if (e.stopBleeding() > 0) {
+            d.setBleeding(d.bleeding() - e.stopBleeding());
+        }
+        if (e.blurSeconds() > 0) {
+            d.setBlurTicks(Math.max(d.blurTicks(), e.blurSeconds() * 20));
+        }
+        if (e.sicknessChance() > 0 && player.getRandom().nextFloat() < e.sicknessChance()) {
+            // Sickness from dirty water: queasy and drained.
+            player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0));
+            d.setHunger(d.hunger() - 10f);
+            d.setStamina(d.stamina() - 30f);
+        }
+    }
+
+    @SubscribeEvent
+    static void onReload(AddServerReloadListenersEvent event) {
+        event.addListener(Consumables.ID, new Consumables());
+    }
+}

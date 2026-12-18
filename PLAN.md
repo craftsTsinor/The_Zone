@@ -3,7 +3,7 @@
 A gritty survival mod for Minecraft Java Edition, inspired by the "exclusion zone" survival genre.
 Mod id: `rift`. Everything (names, lore, models, textures, sounds, dialog) is original.
 
-Status: **approved 2026-12-18.** Phase 1a done.
+Status: **approved 2026-12-18.** Phase 1 done (1a and 1b).
 
 ---
 
