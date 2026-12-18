@@ -11,14 +11,14 @@ Status: **draft, waiting for approval.** No code is written until this plan is a
 
 | Component | Version | Source / note |
 |---|---|---|
-| Minecraft Java | **26.4.1** (released 2026-12-17, hotfix for 26.4 "Deep Freeze", released 2026-12-08) | Latest 26.4.x release |
-| NeoForge | **26.4.1.3-beta** (2026-12-18) | Newest build for MC 26.4.1. The newest 26.4.0.x is 26.4.0.34-beta, but that targets MC 26.4.0 |
+| Minecraft Java | **26.4.0** "Deep Freeze" (released 2026-12-08) | Chosen over the 26.4.1 hotfix (2026-12-17) |
+| NeoForge | **26.4.0.34-beta** (2026-12-15) | Newest build for MC 26.4.0 |
 | ModDevGradle | **2.0.151** (2026-12-17) | Gradle plugin portal, `net.neoforged.moddev` |
 | Java | **25** (Gradle toolchain) | Required since MC 26.1 |
 | Gradle | wrapper, newest version MDG 2.0.151 supports (confirmed at setup) | |
 | Iris (shaders) | Iris `1.12.3+26.4` exists for **Fabric only**; no NeoForge 26.4 build yet | See risk R2 |
 
-The spec says "NeoForge 26.4.0.x". Since Minecraft 26.4.1 is now the latest 26.4 release, NeoForge numbers its builds for it 26.4.1.x. **I plan to use 26.4.1.3-beta on MC 26.4.1** unless you prefer staying on MC 26.4.0 with 26.4.0.34-beta. Exact versions are pinned in `gradle.properties` and recorded in README.md. Before phase 1 starts, I re-check for a newer build and pin that.
+**Decision (2026-12-18): stay on MC 26.4.0 with NeoForge 26.4.0.34-beta** (newest 26.4.0.x build), not MC 26.4.1. Exact versions are pinned in `gradle.properties` and recorded in README.md. Before phase 1 starts, I re-check for a newer build and pin that.
 
 ## 2. Architecture
 
@@ -108,16 +108,16 @@ Phase 1 is the largest foundation. If it's useful, I can split it into 1a (proje
 | R3 | **This cloud environment can't build yet.** `maven.neoforged.net`, `libraries.minecraft.net` and `piston-meta.mojang.com` are blocked, and only Java 21 is installed (Java 25 must be downloaded by the Gradle toolchain). | You'll get a card to allow those hosts before phase 1. Without them I can't run `./gradlew build` here. |
 | R4 | **No GPU here.** I can run the build, GameTests and a headless dedicated server, but can't look at the client (HUD, shaders, Vulkan vs OpenGL). | Client visuals are verified by you with the in-game test steps after each phase. I'll keep rendering code small and testable through GameTests where possible. |
 | R5 | **Real flashlight light cone.** Minecraft has no dynamic lights. | Draw the cone as a post-effect using the depth buffer (works on both backends, no world light change, multiplayer-safe). Shader packs may override post effects, so with Iris on, fall back to a simpler overlay. |
-| R6 | **Casing and belt-link volume.** An LMG fires two objects per shot; server entities for each would hurt multiplayer performance. | See open question Q2. |
+| R6 | **Casing and belt-link volume.** An LMG fires two objects per shot; server entities for each would hurt multiplayer performance. | Decided: client-side physics objects that fall, bounce, make a sound and then disappear (see section 5). |
 | R7 | **Vehicle physics and sync** (suspension, mud, flipping, turret sway) inside Minecraft's entity system can jitter in multiplayer. | Server-simulated vehicles with client interpolation; driver input sent as intents; physics in fixed ticks; GameTests for fuel, damage and autopilot pathing. |
 | R8 | **Duel-sim targets are statistical.** Bots in GameTests are slow, and win rates vary run to run. | 200+ fights per scenario on a flat arena, fixed seeds, tolerance of ±5 points; tune profile numbers only. |
 | R9 | **Scope.** 31 features across 15 phases is a very large mod; later phases depend on earlier APIs being right. | Smallest playable thing first, stable service interfaces, and a working build at every commit. |
 | R10 | **Translation quality.** I'll write natural Russian and Hebrew, but a native speaker should review before release, especially jokes, dialog and cutscene lines. | Phase 15 includes a full review pass; a glossary file keeps faction, mutant and item names consistent across languages. |
 | R11 | **Originality.** The genre is strongly tied to one game series. | Original names, factions, lore and art from the start; a name glossary in `docs/glossary.md` that I check new content against. |
 
-## 5. Open questions (defaults in bold; I'll proceed with these unless you say otherwise)
+## 5. Decisions and open questions
 
-1. **Version:** MC **26.4.1 + NeoForge 26.4.1.3-beta** (newest), or MC 26.4.0 + NeoForge 26.4.0.34-beta?
-2. **Casings and links:** **client-side physical objects** (they fall, bounce, make sound and stay for 5 minutes, but each client simulates its own; the server only says "a shot happened here"), or true server entities that every player sees in exactly the same spot (much heavier with LMGs and turrets)?
-3. **Java package / group:** **`dev.craftstsinor.rift`**, or another name?
-4. **Phase 1 split** into 1a and 1b with a commit each: **yes**.
+1. **Version:** decided, MC 26.4.0 + NeoForge 26.4.0.34-beta.
+2. **Casings and links:** decided, client-side physics objects. They fall, bounce, make a sound and disappear after the configured time (default 5 minutes, with a per-area cap). Each player's game simulates its own; the server only reports that a shot happened.
+3. **Java package / group:** open, default `dev.craftstsinor.rift`.
+4. **Phase 1 split:** decided, 1a (project, config, lang, difficulty, PDA stub) and 1b (HUD and meters), one commit each.
