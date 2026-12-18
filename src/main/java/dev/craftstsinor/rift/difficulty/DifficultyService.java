@@ -12,7 +12,9 @@ import net.minecraft.server.permissions.Permissions;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.entity.player.PermissionsChangedEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import dev.craftstsinor.rift.net.RiftSend;
 
 /** Server-side entry point for everything difficulty: reading the active profile and changing levels. */
@@ -44,7 +46,7 @@ public final class DifficultyService {
         DifficultyState state = DifficultyState.get(server);
         long now = server.overworld().getGameTime();
         DifficultyRules.Result result = DifficultyRules.check(state.current(), requested, mayChange(player),
-                CombatTracker.isInCombat(player), state.lastChangeTick(), now, RiftConfig.DIFFICULTY_CHANGE_COOLDOWN_TICKS.get());
+                CombatTracker.isInCombatNearby(player), state.lastChangeTick(), now, RiftConfig.DIFFICULTY_CHANGE_COOLDOWN_TICKS.get());
         if (result == DifficultyRules.Result.OK) {
             DifficultyLevel old = state.current();
             state.change(requested, now);
@@ -59,9 +61,22 @@ public final class DifficultyService {
     public static void handleRequest(ServerPlayer player, DifficultyLevel requested, boolean initialChoice) {
         MinecraftServer server = player.level().getServer();
         DifficultyState state = DifficultyState.get(server);
+        if (!RequestLimiter.allow(player)) {
+            return;
+        }
         if (initialChoice) {
-            if (!state.chosen() && mayChange(player)) {
-                state.choose(requested);
+            if (state.chosen()) {
+                player.sendSystemMessage(Component.translatable("rift.difficulty.error.already_chosen", state.current().displayName()), false);
+                RiftSend.toPlayer(player, syncPayloadFor(player));
+                return;
+            }
+            if (mayChange(player)) {
+                if (CombatTracker.isInCombatNearby(player)) {
+                    player.sendSystemMessage(failureMessage(DifficultyRules.Result.IN_COMBAT, state, server), true);
+                    return;
+                }
+                // More than a few minutes of world time means someone already played on the default level.
+                state.choose(requested, server.overworld().getGameTime() > 20 * 60 * 5);
                 server.getPlayerList().broadcastSystemMessage(
                         Component.translatable("rift.difficulty.chosen", requested.displayName()), false);
                 syncAll(server);
@@ -120,9 +135,26 @@ public final class DifficultyService {
     }
 
     @SubscribeEvent
+    static void onPermissionsChanged(PermissionsChangedEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            // Runs before the new permission level is applied, so sync on the next tick.
+            player.level().getServer().execute(() -> RiftSend.toPlayer(player, syncPayloadFor(player)));
+        }
+    }
+
+    /** Called when rift.toml is edited while a world is running (permission rule or cooldown may have changed). */
+    public static void onConfigReloaded() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null) {
+            server.execute(() -> syncAll(server));
+        }
+    }
+
+    @SubscribeEvent
     static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             CombatTracker.clear(player);
+            RequestLimiter.clear(player);
         }
     }
 }

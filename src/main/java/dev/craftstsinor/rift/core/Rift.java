@@ -9,6 +9,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import dev.craftstsinor.rift.difficulty.DifficultyService;
 import org.slf4j.Logger;
 
 @Mod(Rift.MODID)
@@ -20,6 +22,11 @@ public final class Rift {
         container.registerConfig(ModConfig.Type.LOCAL, RiftConfig.SPEC, RiftConfig.FILE_NAME);
         RiftRegistries.register(modBus);
         modBus.addListener(RiftNetwork::register);
+        modBus.addListener(ModConfigEvent.Reloading.class, e -> {
+            if (e.getConfig().getSpec() == RiftConfig.SPEC) {
+                DifficultyService.onConfigReloaded();
+            }
+        });
         RiftGameTests.register(modBus);
     }
 

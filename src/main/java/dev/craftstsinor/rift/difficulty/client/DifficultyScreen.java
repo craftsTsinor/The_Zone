@@ -1,7 +1,7 @@
 package dev.craftstsinor.rift.difficulty.client;
 
 import dev.craftstsinor.rift.difficulty.DifficultyLevel;
-import dev.craftstsinor.rift.lang.RtlLayout;
+import dev.craftstsinor.rift.lang.client.RtlLayout;
 import dev.craftstsinor.rift.net.RequestDifficultyPayload;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,8 +56,9 @@ public class DifficultyScreen extends Screen {
         Component confirmText = Component.translatable(initialChoice ? "rift.screen.difficulty.start" : "rift.screen.difficulty.apply");
         confirm = addRenderableWidget(Button.builder(confirmText, btn -> confirm())
                 .bounds(RtlLayout.x(panelLeft, panelWidth, panelWidth - 150, 150), bottom, 150, BUTTON_H).build());
-        if (!initialChoice) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.back"), btn -> onClose())
+        {
+            Component backText = Component.translatable(initialChoice ? "rift.screen.difficulty.later" : "gui.back");
+            addRenderableWidget(Button.builder(backText, btn -> onClose())
                     .bounds(RtlLayout.x(panelLeft, panelWidth, 0, 100), bottom, 100, BUTTON_H).build());
         }
         refresh();
@@ -122,16 +123,13 @@ public class DifficultyScreen extends Screen {
         }
         long cd = ClientDifficulty.cooldownRemaining();
         if (cd > 0) {
-            return Component.translatable("rift.screen.difficulty.cooldown", Math.max(1, (cd + 1199) / 1200)).append(" · ").append(lowest);
+            return Component.translatable("rift.screen.difficulty.cooldown_and_lowest",
+                    Math.max(1, (cd + 1199) / 1200), ClientDifficulty.lowestUsed().displayName());
         }
         return lowest;
     }
 
-    @Override
-    public boolean shouldCloseOnEsc() {
-        return !initialChoice;
-    }
-
+    /** Closing the first-choice screen keeps the default level; the server asks again on the next join. */
     @Override
     public void onClose() {
         this.minecraft.gui.setScreen(parent);

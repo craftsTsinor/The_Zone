@@ -119,6 +119,13 @@ public final class RiftGameTests {
         h.assertValueEqual(s.lowestUsed(), DifficultyLevel.TOURIST, "lowest is kept");
         h.assertValueEqual(s.current(), DifficultyLevel.RIFT_WALKER, "current");
         h.assertValueEqual(s.lastChangeTick(), 30L, "last change");
+
+        DifficultyState played = new DifficultyState(DifficultyLevel.DRIFTER, DifficultyLevel.DRIFTER, DifficultyState.NEVER, false);
+        played.choose(DifficultyLevel.VETERAN, true);
+        h.assertValueEqual(played.lowestUsed(), DifficultyLevel.DRIFTER, "first choice keeps the level already played");
+        DifficultyState fresh = new DifficultyState(DifficultyLevel.DRIFTER, DifficultyLevel.DRIFTER, DifficultyState.NEVER, false);
+        fresh.choose(DifficultyLevel.VETERAN, false);
+        h.assertValueEqual(fresh.lowestUsed(), DifficultyLevel.VETERAN, "first choice on a new world");
         h.succeed();
     }
 

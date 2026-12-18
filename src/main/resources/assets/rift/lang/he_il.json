@@ -50,5 +50,8 @@
   "rift.config.combat.memory_ticks": "זיכרון קרב (טיקים)",
   "rift.config.combat.memory_ticks.tooltip": "כמה זמן אתה נשאר בקרב אחרי שנפגעת.",
   "rift.config.client.pause_button": "כפתור רמת קושי בתפריט ההשהיה",
-  "rift.config.client.pause_button.tooltip": "להציג את כפתור רמת הקושי של השבר בתפריט ההשהיה."
+  "rift.config.client.pause_button.tooltip": "להציג את כפתור רמת הקושי של השבר בתפריט ההשהיה.",
+  "rift.difficulty.error.already_chosen": "רמת הקושי כבר נקבעה: %s.",
+  "rift.screen.difficulty.later": "להחליט אחר כך",
+  "rift.screen.difficulty.cooldown_and_lowest": "השינוי הבא בעוד כ-%s דקות · הנמוכה ביותר: %s"
 }

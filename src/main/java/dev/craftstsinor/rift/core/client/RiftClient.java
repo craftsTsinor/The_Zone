@@ -43,7 +43,7 @@ public final class RiftClient {
                 && RiftConfig.SHOW_PAUSE_MENU_DIFFICULTY_BUTTON.get() && ClientDifficulty.known()) {
             Component label = Component.translatable("rift.pause.difficulty", ClientDifficulty.current().displayName());
             int w = 150;
-            int x = dev.craftstsinor.rift.lang.RtlLayout.x(0, pause.width, 6, w);
+            int x = dev.craftstsinor.rift.lang.client.RtlLayout.x(0, pause.width, 6, w);
             event.addListener(Button.builder(label, b -> Minecraft.getInstance().gui.setScreen(new DifficultyScreen(pause, false)))
                     .bounds(x, pause.height - 26, w, 20).build());
         }

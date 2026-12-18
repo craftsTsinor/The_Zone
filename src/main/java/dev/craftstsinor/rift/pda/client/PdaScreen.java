@@ -2,7 +2,7 @@ package dev.craftstsinor.rift.pda.client;
 
 import dev.craftstsinor.rift.difficulty.client.ClientDifficulty;
 import dev.craftstsinor.rift.difficulty.client.DifficultyScreen;
-import dev.craftstsinor.rift.lang.RtlLayout;
+import dev.craftstsinor.rift.lang.client.RtlLayout;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -35,9 +35,10 @@ public class PdaScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
-        super.extractRenderState(g);
+        // Panel first: in 26.4, anything drawn later that overlaps a widget is layered above it.
         g.fill(left, top, left + W, top + H, 0xE0141612);
         g.outline(left, top, W, H, 0xFF5A5E4C);
+        super.extractRenderState(g);
         line(g, this.title, top + 10, 0xFFB8D08A);
         line(g, Component.translatable("rift.pda.section.difficulty"), top + 36, 0xFFE0D8C0);
         line(g, Component.translatable("rift.pda.difficulty.current", ClientDifficulty.current().displayName()), top + 52, 0xFFCFCFC4);

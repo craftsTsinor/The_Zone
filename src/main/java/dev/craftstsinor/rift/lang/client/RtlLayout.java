@@ -1,4 +1,4 @@
-package dev.craftstsinor.rift.lang;
+package dev.craftstsinor.rift.lang.client;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.locale.Language;

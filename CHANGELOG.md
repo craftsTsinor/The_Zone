@@ -19,6 +19,17 @@ Built on Minecraft 26.4, NeoForge 26.4.0.34-beta, ModDevGradle 2.0.151, Java 25.
 - Combat tracker (hostile targeting you nearby, or hit by a living attacker recently).
 - GameTests: profiles complete, profiles ordered by difficulty, change rules, lowest-used tracking, combat detection.
 
+### Fixed after cold review
+- PDA panel no longer covers its own button (26.4 layers later draws above earlier widgets).
+- First difficulty choice keeps an already-played default level as "lowest used", and is blocked in combat.
+- Permission changes (`/op`) and config reloads re-sync the client, so PDA and pause buttons update.
+- Pause-menu button refreshes its label right after a change.
+- Combat now also counts nearby players being hunted; difficulty requests are rate-limited.
+- First-choice screen has "Decide later"; a second operator choosing gets a clear message.
+- `checkLang` also checks keys written in Java and the name/description keys of every difficulty profile;
+  `checkNoRawGl` also bans `RenderSystem`. `RtlLayout` moved to `lang/client`.
+- Added CONTRIBUTING.md with the rules every phase follows.
+
 ### NeoForge / Minecraft API notes
 - 26.4 renamed screen rendering to `extractRenderState(GuiGraphicsExtractor)`; screens are opened with
   `Minecraft.gui.setScreen(...)`; entity types moved to `EntityTypes`.

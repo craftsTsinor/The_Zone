@@ -50,5 +50,8 @@
   "rift.config.combat.memory_ticks": "Память боя (тики)",
   "rift.config.combat.memory_ticks.tooltip": "Сколько ты остаёшься в бою после попадания.",
   "rift.config.client.pause_button": "Кнопка сложности в меню паузы",
-  "rift.config.client.pause_button.tooltip": "Показывать кнопку сложности Разлома в меню паузы."
+  "rift.config.client.pause_button.tooltip": "Показывать кнопку сложности Разлома в меню паузы.",
+  "rift.difficulty.error.already_chosen": "Сложность уже выбрана: %s.",
+  "rift.screen.difficulty.later": "Решить потом",
+  "rift.screen.difficulty.cooldown_and_lowest": "Следующая смена примерно через %s мин · Самая низкая: %s"
 }

@@ -39,7 +39,11 @@ pick a level (until then the config default applies). It can be raised or lowere
 PDA or from the button in the pause menu, and the change takes effect at once, with two limits:
 
 - not while enemies are hunting you (combat), and
-- at most once per in-game day.
+- at most once per in-game day (counted in world time, so sleeping through the night doesn't shorten it).
+
+On a server, "combat" means you or any player within the alert radius is being hunted. If the
+first-choice screen is closed with "Decide later", the default level stays and the screen comes
+back on the next join.
 
 The PDA shows the current level and the lowest level ever used in this world.
 

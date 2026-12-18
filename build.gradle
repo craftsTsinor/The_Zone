@@ -225,6 +225,25 @@ def checkLang = tasks.register('checkLang') {
         }
         riftDataJson.each { collect(slurper.parse(it, 'UTF-8')) }
         refs.each { r -> if (!source.contains(r)) errors << "data JSON references missing translation key ${r}" }
+        // Keys written as string literals in Java: Component.translatable("rift.x.y") and friends.
+        def literalKey = ~/"((?:rift|item\.rift|block\.rift|entity\.rift|itemGroup\.rift)\.[a-z0-9_]+\.[a-z0-9_.]+|itemGroup\.rift)"/
+        riftJavaSources.each { f ->
+            f.readLines('UTF-8').eachWithIndex { line, i ->
+                def m = line =~ literalKey
+                m.each { match ->
+                    def key = match[1]
+                    if (!key.endsWith('.') && !source.contains(key)) errors << "${riftRoot.relativize(f.toPath())}:${i + 1} uses missing key ${key}"
+                }
+            }
+        }
+        // Keys built at runtime: every difficulty profile needs a name and a description.
+        riftDataJson.each { f ->
+            def parts = riftRoot.relativize(f.toPath()).toString().replace('\\', '/').split('/')
+            if (parts.length >= 6 && parts[3] == 'rift' && parts[4] == 'difficulty') {
+                def id = parts[5].replace('.json', '')
+                ["rift.difficulty.${id}", "rift.difficulty.${id}.desc"].each { k -> if (!source.contains(k.toString())) errors << "difficulty ${id} needs key ${k}" }
+            }
+        }
         if (!errors.isEmpty()) throw new GradleException("Translation check failed:\n  " + errors.join('\n  '))
         println("checkLang: ${source.size()} keys complete in ${riftLanguages.join(', ')}")
     }
@@ -254,7 +273,7 @@ def checkNoRawGl = tasks.register('checkNoRawGl') {
     description = 'Fails if code calls OpenGL directly.'
     inputs.dir('src/main/java')
     doLast {
-        def banned = ['org.lwjgl.opengl', 'com.mojang.blaze3d.opengl', 'GlStateManager', 'GL11.', 'GL30.', 'GL45.']
+        def banned = ['org.lwjgl.opengl', 'com.mojang.blaze3d.opengl', 'GlStateManager', 'RenderSystem', 'GL11.', 'GL30.', 'GL45.']
         def errors = []
         riftJavaSources.each { f ->
             f.readLines('UTF-8').eachWithIndex { line, i ->

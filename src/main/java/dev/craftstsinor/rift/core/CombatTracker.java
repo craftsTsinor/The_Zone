@@ -35,6 +35,23 @@ public final class CombatTracker {
                 mob -> mob.isAlive() && mob.getTarget() == player && mob.distanceToSqr(player) <= r * r).isEmpty();
     }
 
+    /**
+     * True if this player, or any player within the alert radius, is in combat. Used to block
+     * difficulty changes while a teammate nearby is fighting.
+     */
+    public static boolean isInCombatNearby(ServerPlayer player) {
+        if (isInCombat(player)) {
+            return true;
+        }
+        double r = RiftConfig.COMBAT_ALERT_RADIUS.get();
+        for (var other : player.level().players()) {
+            if (other != player && other instanceof ServerPlayer sp && sp.distanceToSqr(player) <= r * r && isInCombat(sp)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void markHurt(ServerPlayer player) {
         LAST_HURT_BY_LIVING.put(player.getUUID(), player.level().getGameTime());
     }

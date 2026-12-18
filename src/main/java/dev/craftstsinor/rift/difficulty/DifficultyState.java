@@ -59,10 +59,13 @@ public final class DifficultyState extends SavedData {
         return chosen;
     }
 
-    /** First choice for a new world: no cooldown, and the lowest-used level starts over. */
-    public void choose(DifficultyLevel level) {
+    /**
+     * First choice for a world: no cooldown. If the world was already played on the default level
+     * (e.g. a dedicated server before an operator joined), that level still counts as used.
+     */
+    public void choose(DifficultyLevel level, boolean worldWasPlayed) {
         this.current = level;
-        this.lowestUsed = level;
+        this.lowestUsed = worldWasPlayed ? DifficultyLevel.easier(lowestUsed, level) : level;
         this.chosen = true;
         setDirty();
     }

@@ -50,5 +50,8 @@
   "rift.config.combat.memory_ticks": "Combat memory (ticks)",
   "rift.config.combat.memory_ticks.tooltip": "How long you stay in combat after being hit.",
   "rift.config.client.pause_button": "Difficulty button in pause menu",
-  "rift.config.client.pause_button.tooltip": "Show the Rift difficulty button in the pause menu."
+  "rift.config.client.pause_button.tooltip": "Show the Rift difficulty button in the pause menu.",
+  "rift.difficulty.error.already_chosen": "Difficulty is already set: %s.",
+  "rift.screen.difficulty.later": "Decide later",
+  "rift.screen.difficulty.cooldown_and_lowest": "Next change in about %s min · Lowest used: %s"
 }

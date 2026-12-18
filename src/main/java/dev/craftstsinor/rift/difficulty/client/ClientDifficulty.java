@@ -13,6 +13,11 @@ public final class ClientDifficulty {
 
     public static void accept(DifficultySyncPayload payload) {
         state = payload;
+        // Rebuild the pause menu so its difficulty button shows the new level.
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen pause) {
+            pause.init(pause.width, pause.height);
+        }
     }
 
     public static void clear() {
