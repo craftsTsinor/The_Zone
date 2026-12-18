@@ -1,0 +1,46 @@
+package dev.craftstsinor.rift.difficulty.client;
+
+import dev.craftstsinor.rift.difficulty.DifficultyLevel;
+import dev.craftstsinor.rift.net.DifficultySyncPayload;
+import net.minecraft.client.Minecraft;
+
+/** Client copy of the world's difficulty, filled only from server sync packets. */
+public final class ClientDifficulty {
+    private static DifficultySyncPayload state;
+
+    private ClientDifficulty() {
+    }
+
+    public static void accept(DifficultySyncPayload payload) {
+        state = payload;
+    }
+
+    public static void clear() {
+        state = null;
+    }
+
+    public static boolean known() {
+        return state != null;
+    }
+
+    public static DifficultyLevel current() {
+        return state == null ? DifficultyLevel.DRIFTER : state.current();
+    }
+
+    public static DifficultyLevel lowestUsed() {
+        return state == null ? DifficultyLevel.DRIFTER : state.lowestUsed();
+    }
+
+    public static boolean mayChange() {
+        return state != null && state.mayChange();
+    }
+
+    /** Remaining cooldown in ticks, estimated from the client's copy of world time. */
+    public static long cooldownRemaining() {
+        Minecraft mc = Minecraft.getInstance();
+        if (state == null || mc.level == null || state.cooldownEndTick() == 0) {
+            return 0;
+        }
+        return Math.max(0, state.cooldownEndTick() - mc.level.getGameTime());
+    }
+}

@@ -3,7 +3,7 @@
 A gritty survival mod for Minecraft Java Edition, inspired by the "exclusion zone" survival genre.
 Mod id: `rift`. Everything (names, lore, models, textures, sounds, dialog) is original.
 
-Status: **draft, waiting for approval.** No code is written until this plan is approved.
+Status: **approved 2026-12-18.** Phase 1a done.
 
 ---
 
@@ -119,5 +119,5 @@ Phase 1 is the largest foundation. If it's useful, I can split it into 1a (proje
 
 1. **Version:** decided, MC 26.4.0 + NeoForge 26.4.0.34-beta.
 2. **Casings and links:** decided, client-side physics objects. They fall, bounce, make a sound and disappear after the configured time (default 5 minutes, with a per-area cap). Each player's game simulates its own; the server only reports that a shot happened.
-3. **Java package / group:** open, default `dev.craftstsinor.rift`.
+3. **Java package / group:** decided, `dev.craftstsinor.rift`.
 4. **Phase 1 split:** decided, 1a (project, config, lang, difficulty, PDA stub) and 1b (HUD and meters), one commit each.

@@ -1,0 +1,25 @@
+{
+  "levers": {
+    "enemy_accuracy": 0.25,
+    "enemy_reaction_ticks": 30,
+    "damage_to_player_mult": 0.4,
+    "damage_from_player_mult": 2.0,
+    "ai_aggression": 0.2,
+    "ai_tactics": 0.0,
+    "mutant_density_mult": 0.6,
+    "mutant_speed_mult": 0.85,
+    "loot_quantity_mult": 2.0,
+    "stash_quantity_mult": 1.8,
+    "trader_price_mult": 0.6,
+    "fuel_price_mult": 0.6,
+    "fuel_refill_rate_mult": 2.0,
+    "hunger_rate_mult": 0.5,
+    "thirst_rate_mult": 0.5,
+    "fatigue_rate_mult": 0.5,
+    "radiation_rate_mult": 0.5,
+    "jam_chance_mult": 0.3,
+    "emission_warning_seconds": 300,
+    "strength_gain_mult": 1.5,
+    "strength_decay_mult": 0.5
+  }
+}
