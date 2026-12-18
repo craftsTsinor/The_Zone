@@ -10,6 +10,7 @@ import dev.craftstsinor.rift.difficulty.DifficultyRules;
 import dev.craftstsinor.rift.difficulty.DifficultyRules.Result;
 import dev.craftstsinor.rift.difficulty.DifficultyState;
 import dev.craftstsinor.rift.survival.test.SurvivalGameTests;
+import dev.craftstsinor.rift.movement.test.MovementGameTests;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -44,6 +45,7 @@ public final class RiftGameTests {
         fn("difficulty_lowest_used", RiftGameTests::lowestUsed);
         fn("combat_detection", RiftGameTests::combatDetection);
         SurvivalGameTests.register(RiftGameTests::fn);
+        MovementGameTests.register(RiftGameTests::fn);
         FUNCTIONS.register(modBus);
         modBus.addListener(RiftGameTests::registerTests);
     }
@@ -78,7 +80,7 @@ public final class RiftGameTests {
         DifficultyLever[] rising = {DifficultyLever.ENEMY_ACCURACY, DifficultyLever.DAMAGE_TO_PLAYER_MULT, DifficultyLever.AI_AGGRESSION,
                 DifficultyLever.AI_TACTICS, DifficultyLever.MUTANT_DENSITY_MULT, DifficultyLever.TRADER_PRICE_MULT,
                 DifficultyLever.HUNGER_RATE_MULT, DifficultyLever.THIRST_RATE_MULT, DifficultyLever.FATIGUE_RATE_MULT,
-                DifficultyLever.RADIATION_RATE_MULT, DifficultyLever.JAM_CHANCE_MULT, DifficultyLever.FUEL_PRICE_MULT,
+                DifficultyLever.RADIATION_RATE_MULT, DifficultyLever.FALL_DAMAGE_MULT, DifficultyLever.JAM_CHANCE_MULT, DifficultyLever.FUEL_PRICE_MULT,
                 DifficultyLever.STRENGTH_DECAY_MULT};
         DifficultyLever[] falling = {DifficultyLever.ENEMY_REACTION_TICKS, DifficultyLever.DAMAGE_FROM_PLAYER_MULT,
                 DifficultyLever.LOOT_QUANTITY_MULT, DifficultyLever.STASH_QUANTITY_MULT, DifficultyLever.FUEL_REFILL_RATE_MULT,

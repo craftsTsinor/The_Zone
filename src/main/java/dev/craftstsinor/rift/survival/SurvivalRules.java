@@ -10,9 +10,13 @@ public final class SurvivalRules {
     private SurvivalRules() {
     }
 
-    /** What the player did this tick. */
-    public record Activity(boolean sprinting, boolean moving, boolean resting) {
+    /** What the player did this tick. {@code thirstMult} comes from other systems (a heavy load makes you thirsty). */
+    public record Activity(boolean sprinting, boolean moving, boolean resting, double thirstMult) {
         public static final Activity IDLE = new Activity(false, false, true);
+
+        public Activity(boolean sprinting, boolean moving, boolean resting) {
+            this(sprinting, moving, resting, 1.0);
+        }
     }
 
     /** Health damage due this tick, by cause (0 = none). */
@@ -27,7 +31,7 @@ public final class SurvivalRules {
     public static Damage tick(SurvivalData d, SurvivalTuning t, Activity a) {
         // Hunger and thirst. Thirst always drains faster (its base rate is higher) and much faster when sprinting.
         d.setHunger((float) (d.hunger() - t.hungerPerTick()));
-        d.setThirst((float) (d.thirst() - t.thirstPerTick() * (a.sprinting() ? t.sprintThirstMult() : 1.0)));
+        d.setThirst((float) (d.thirst() - t.thirstPerTick() * (a.sprinting() ? t.sprintThirstMult() : 1.0) * a.thirstMult()));
 
         // Fatigue builds while awake.
         d.setFatigue((float) (d.fatigue() + t.fatiguePerTick() * (a.sprinting() ? t.sprintFatigueMult() : 1.0)));

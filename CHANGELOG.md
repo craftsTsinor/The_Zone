@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.3.0: phase 2, realistic movement and carry weight (2026-12-18)
+
+Built on the same pinned versions as 0.1.0 (Minecraft 26.4, NeoForge 26.4.0.34-beta, ModDevGradle 2.0.151, Java 25).
+
+### Added
+- Inertia: the movement keys ramp up over 6 ticks and down over 4 (a full pack doubles the ramp-up). Runs on the
+  client on the movement input, with the server's numbers; off while swimming, climbing, riding or flying.
+- Lower jump (jump strength x0.9, about 1.05 blocks) and no auto-jump.
+- Heavier falls: safe fall distance 2.5 blocks, and fall damage multiplied by the new difficulty lever
+  `fall_damage_mult` (1.0 / 1.35 / 1.6 / 1.8 / 2.0) and by a heavy load.
+- Head bob on top of vanilla view bobbing, stronger with a heavy pack (`[client] headBob`).
+- Rift footsteps: nine surfaces (dirt, grass, gravel, stone, wood, metal, sand, snow, mud), four original
+  synthesized variants each (`tools/soundgen/footsteps.py`). Quiet when crouching, loud when sprinting or loaded.
+  Block-to-surface mapping is the data map `rift:footstep_surface`; unmapped blocks keep vanilla steps.
+- Carry weight: item weights are the data map `rift:weight` (synced to clients, so tooltips show them);
+  containers count their contents. Max carry weight 30 kg at Strength 0, 60 kg at 10 (phase 8 plugs Strength in
+  through `MovementService.setStrengthLevelSource`). Above half the max: slower, thirstier, louder, harder falls.
+  Above the max (overloaded): much slower, no sprinting, low jump.
+- Leaning on Z / C: the camera tilts and moves sideways (stopped by walls), slower walking, no sprint. The server
+  validates the request and works out the real eye position (`MovementService.eyePosition`, for phase 5 weapons);
+  other players see the body tilt.
+- Load line above the inventory, weight in item tooltips, and the overloaded status icon on the HUD.
+- Config section `[movement]` (toggle and all tuning); the server sends its movement settings to each client.
+- GameTests: item weights (data map, defaults, container contents), carry capacity by Strength, the load curve,
+  overload effects, lower jump and real fall damage, inertia math, leaning (walls, rate limit, sprint), footstep
+  surfaces, heavy-load thirst.
+
+### NeoForge / 26.4 notes
+- NeoForge has a camera angle event but no camera position event, so the sideways lean uses a small client mixin
+  on `Camera.alignWithEntity` (`require = 0`: if a future build renames it, leaning still tilts the view instead of
+  crashing). Footsteps use a mixin at the head of `Player.playStepSound`. First mixins in the mod (`rift.mixins.json`).
+- First access transformers (`META-INF/accesstransformer.cfg`): `ClientInput.moveVector` (inertia),
+  `LocalPlayer.autoJumpEnabled` (vanilla re-reads the option every tick) and `AbstractContainerScreen`
+  `leftPos`/`topPos`/`imageWidth` (load line placement).
+- 26.4 key codes are USB HID usages (`InputConstants.KEY_Z` = 29); key categories are `KeyMapping.Category`
+  records registered with `RegisterKeyMappingsEvent.registerCategory`.
+- `PoseStack.mulPose` takes a matrix now; use `PoseStack.rotate(Quaternionfc)`. Player render states carry the
+  entity id (`AvatarRenderState.id`).
+- Network protocol version bumped to 2 (new payloads `movement_settings`, `lean`).
+
+### Choices made without the owner (overnight)
+- Lean keys default to Z and C instead of the spec's Q and E, which are vanilla drop and inventory.
+- Lean is hold-to-lean (not a toggle). Leaning slows you by 30% and blocks sprinting.
+- Overloaded jump is about 0.76 blocks: you can't climb full blocks until you drop weight.
+- Default weights: unlisted items 0.1 kg, unlisted block items 0.4 kg; a stack of 64 stone weighs 96 kg on purpose.
+- Fall damage scales with difficulty (new lever), the other movement numbers are config tuning.
+- Rift footsteps replace vanilla step sounds for the mapped surfaces only, and only for players (mobs keep theirs).
+- Head bob respects vanilla's View Bobbing switch (off there means off here, for motion-sick players).
+
+### Not verified here
+- Client visuals (lean camera and tilt direction, head bob, inventory line, footstep sound quality) can't run in
+  this headless environment; see the in-game test steps.
+
 ## 0.2.0: phase 1b, HUD and survival meters (2026-12-18)
 
 Built on the same pinned versions as 0.1.0 (Minecraft 26.4, NeoForge 26.4.0.34-beta, ModDevGradle 2.0.151, Java 25).

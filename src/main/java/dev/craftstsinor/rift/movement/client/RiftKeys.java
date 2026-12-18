@@ -1,0 +1,28 @@
+package dev.craftstsinor.rift.movement.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.craftstsinor.rift.core.Rift;
+import net.minecraft.client.KeyMapping;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+
+/**
+ * Rift key bindings (Options > Controls > Rift). Lean defaults to Z and C, not the Q and E of the spec,
+ * because Q (drop) and E (inventory) are vanilla keys; players can rebind them.
+ */
+public final class RiftKeys {
+    public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Rift.id("rift"));
+    public static final KeyMapping LEAN_LEFT = new KeyMapping("key.rift.lean_left", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_Z, CATEGORY);
+    public static final KeyMapping LEAN_RIGHT = new KeyMapping("key.rift.lean_right", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY);
+
+    private RiftKeys() {
+    }
+
+    public static void register(RegisterKeyMappingsEvent event) {
+        event.registerCategory(CATEGORY);
+        event.register(LEAN_LEFT);
+        event.register(LEAN_RIGHT);
+    }
+}

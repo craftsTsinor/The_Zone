@@ -17,6 +17,7 @@
     "thirst_rate_mult": 1.0,
     "fatigue_rate_mult": 1.0,
     "radiation_rate_mult": 1.0,
+    "fall_damage_mult": 1.35,
     "jam_chance_mult": 1.0,
     "emission_warning_seconds": 180,
     "strength_gain_mult": 1.0,

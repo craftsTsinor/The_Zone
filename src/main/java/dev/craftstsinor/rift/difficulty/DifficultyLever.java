@@ -26,6 +26,8 @@ public enum DifficultyLever {
     THIRST_RATE_MULT("thirst_rate_mult", 0, 10),
     FATIGUE_RATE_MULT("fatigue_rate_mult", 0, 10),
     RADIATION_RATE_MULT("radiation_rate_mult", 0, 10),
+    // Movement
+    FALL_DAMAGE_MULT("fall_damage_mult", 0, 10),
     // Gear and world
     JAM_CHANCE_MULT("jam_chance_mult", 0, 10),
     EMISSION_WARNING_SECONDS("emission_warning_seconds", 0, 1200),

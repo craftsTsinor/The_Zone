@@ -1,6 +1,89 @@
 {
   "hud.heartbeat": {
     "subtitle": "rift.subtitle.heartbeat",
-    "sounds": ["rift:hud/heartbeat"]
+    "sounds": [
+      "rift:hud/heartbeat"
+    ]
+  },
+  "footstep.dirt": {
+    "subtitle": "rift.subtitle.footsteps",
+    "sounds": [
+      "rift:footstep/dirt1",
+      "rift:footstep/dirt2",
+      "rift:footstep/dirt3",
+      "rift:footstep/dirt4"
+    ]
+  },
+  "footstep.grass": {
+    "subtitle": "rift.subtitle.footsteps",
+    "sounds": [
+      "rift:footstep/grass1",
+      "rift:footstep/grass2",
+      "rift:footstep/grass3",
+      "rift:footstep/grass4"
+    ]
+  },
+  "footstep.gravel": {
+    "subtitle": "rift.subtitle.footsteps",
+    "sounds": [
+      "rift:footstep/gravel1",
+      "rift:footstep/gravel2",
+      "rift:footstep/gravel3",
+      "rift:footstep/gravel4"
+    ]
+  },
+  "footstep.stone": {
+    "subtitle": "rift.subtitle.footsteps",
+    "sounds": [
+      "rift:footstep/stone1",
+      "rift:footstep/stone2",
+      "rift:footstep/stone3",
+      "rift:footstep/stone4"
+    ]
+  },
+  "footstep.wood": {
+    "subtitle": "rift.subtitle.footsteps",
+    "sounds": [
+      "rift:footstep/wood1",
+      "rift:footstep/wood2",
+      "rift:footstep/wood3",
+      "rift:footstep/wood4"
+    ]
+  },
+  "footstep.metal": {
+    "subtitle": "rift.subtitle.footsteps",
+    "sounds": [
+      "rift:footstep/metal1",
+      "rift:footstep/metal2",
+      "rift:footstep/metal3",
+      "rift:footstep/metal4"
+    ]
+  },
+  "footstep.sand": {
+    "subtitle": "rift.subtitle.footsteps",
+    "sounds": [
+      "rift:footstep/sand1",
+      "rift:footstep/sand2",
+      "rift:footstep/sand3",
+      "rift:footstep/sand4"
+    ]
+  },
+  "footstep.snow": {
+    "subtitle": "rift.subtitle.footsteps",
+    "sounds": [
+      "rift:footstep/snow1",
+      "rift:footstep/snow2",
+      "rift:footstep/snow3",
+      "rift:footstep/snow4"
+    ]
+  },
+  "footstep.mud": {
+    "subtitle": "rift.subtitle.footsteps",
+    "sounds": [
+      "rift:footstep/mud1",
+      "rift:footstep/mud2",
+      "rift:footstep/mud3",
+      "rift:footstep/mud4"
+    ]
   }
 }
