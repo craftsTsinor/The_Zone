@@ -71,6 +71,16 @@
     "rift:army_crackers": 0.15,
     "rift:bandage": 0.05,
     "rift:field_medkit": 0.6,
-    "rift:rad_purge": 0.05
+    "rift:rad_purge": 0.05,
+    "rift:anomaly_detector": 0.4,
+    "rift:bolt": 0.08,
+    "rift:lodestone_knot": 1.2,
+    "rift:feather_husk": 0.5,
+    "rift:ember_heart": 0.5,
+    "rift:cinder_glass": 0.5,
+    "rift:spark_coil": 0.5,
+    "rift:quiet_cell": 0.5,
+    "rift:mire_pearl": 0.5,
+    "rift:bile_stone": 0.5
   }
 }

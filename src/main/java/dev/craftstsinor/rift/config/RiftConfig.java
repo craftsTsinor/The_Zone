@@ -89,6 +89,16 @@ public final class RiftConfig {
     public static final ModConfigSpec.DoubleValue FOOTSTEP_SPRINT;
     public static final ModConfigSpec.DoubleValue FOOTSTEP_LOAD_NOISE;
 
+    // [anomalies]: anomalies, detector, bolts and artifacts. Anomaly damage and artifact growth scale with the difficulty profile.
+    public static final ModConfigSpec.BooleanValue ANOMALIES_ENABLED;
+    public static final ModConfigSpec.BooleanValue ANOMALIES_GENERATE;
+    public static final ModConfigSpec.DoubleValue DETECTOR_RANGE;
+    public static final ModConfigSpec.IntValue DETECTOR_UPDATE_TICKS;
+    public static final ModConfigSpec.IntValue DETECTOR_FASTEST_BEEP;
+    public static final ModConfigSpec.IntValue DETECTOR_SLOWEST_BEEP;
+    public static final ModConfigSpec.IntValue BELT_SLOTS;
+    public static final ModConfigSpec.DoubleValue ARTIFACT_RATE_MULT;
+
     // [hud]
     public static final ModConfigSpec.BooleanValue HUD_ENABLED;
     public static final ModConfigSpec.BooleanValue HUD_COMPASS;
@@ -100,6 +110,7 @@ public final class RiftConfig {
     // [client]
     public static final ModConfigSpec.BooleanValue SHOW_PAUSE_MENU_DIFFICULTY_BUTTON;
     public static final ModConfigSpec.DoubleValue HEAD_BOB;
+    public static final ModConfigSpec.BooleanValue ANOMALY_HAZE;
 
     static {
         BUILDER.push("difficulty");
@@ -390,6 +401,41 @@ public final class RiftConfig {
                 .defineInRange("footstepLoadNoise", 0.5, 0.0, 4.0);
         BUILDER.pop();
 
+        BUILDER.push("anomalies");
+        ANOMALIES_ENABLED = BUILDER
+                .comment("Turn anomalies on: they hurt, pull and grow artifacts, and worn artifacts work. Off = anomalies are harmless and artifacts do nothing.")
+                .translation("rift.config.anomalies.enabled")
+                .define("enabled", true);
+        ANOMALIES_GENERATE = BUILDER
+                .comment("Generate small anomaly fields in new chunks of the overworld (the Rift dimension arrives in phase 4).")
+                .translation("rift.config.anomalies.generate")
+                .define("generate", true);
+        DETECTOR_RANGE = BUILDER
+                .comment("How far the anomaly detector picks up an anomaly, in blocks.")
+                .translation("rift.config.anomalies.detector_range")
+                .defineInRange("detectorRange", 20.0, 2.0, 64.0);
+        DETECTOR_UPDATE_TICKS = BUILDER
+                .comment("How often the server sends a held detector's reading, in ticks.")
+                .translation("rift.config.anomalies.detector_update")
+                .defineInRange("detectorUpdateTicks", 5, 1, 40);
+        DETECTOR_FASTEST_BEEP = BUILDER
+                .comment("Ticks between detector beeps right on top of an anomaly. Read on the client.")
+                .translation("rift.config.anomalies.fastest_beep")
+                .defineInRange("detectorFastestBeep", 2, 1, 20);
+        DETECTOR_SLOWEST_BEEP = BUILDER
+                .comment("Ticks between detector beeps at the edge of its range. Read on the client.")
+                .translation("rift.config.anomalies.slowest_beep")
+                .defineInRange("detectorSlowestBeep", 30, 2, 100);
+        BELT_SLOTS = BUILDER
+                .comment("Usable artifact belt slots (1-5).")
+                .translation("rift.config.anomalies.belt_slots")
+                .defineInRange("beltSlots", 3, 1, 5);
+        ARTIFACT_RATE_MULT = BUILDER
+                .comment("Multiplies how fast anomalies grow artifacts (on top of the difficulty's artifact_spawn_mult). 0 = never.")
+                .translation("rift.config.anomalies.artifact_rate")
+                .defineInRange("artifactRateMult", 1.0, 0.0, 100.0);
+        BUILDER.pop();
+
         BUILDER.push("hud");
         HUD_ENABLED = BUILDER
                 .comment("Use the Rift HUD instead of vanilla hearts, hunger, armor and hotbar. Read on the client.")
@@ -426,6 +472,10 @@ public final class RiftConfig {
                 .comment("Strength of the Rift head bob while walking (0 = off, 1 = normal, 2 = strong). Works on top of vanilla view bobbing.")
                 .translation("rift.config.client.head_bob")
                 .defineInRange("headBob", 1.0, 0.0, 2.0);
+        ANOMALY_HAZE = BUILDER
+                .comment("Shimmering haze at the edges of the screen when you stand close to an anomaly.")
+                .translation("rift.config.client.anomaly_haze")
+                .define("anomalyHaze", true);
         BUILDER.pop();
     }
 

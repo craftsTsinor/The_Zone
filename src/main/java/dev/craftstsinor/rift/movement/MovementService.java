@@ -7,6 +7,7 @@ import dev.craftstsinor.rift.difficulty.DifficultyProfiles;
 import dev.craftstsinor.rift.difficulty.DifficultyService;
 import dev.craftstsinor.rift.net.MovementSettingsPayload;
 import dev.craftstsinor.rift.net.RiftSend;
+import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
@@ -48,6 +49,7 @@ public final class MovementService {
 
     /** Strength level (0-10) for max carry weight. Phase 8 (workout parks) plugs the real level in here. */
     private static ToIntFunction<ServerPlayer> strengthLevel = p -> 0;
+    private static ToDoubleFunction<ServerPlayer> extraCarry = p -> 0.0;
 
     private MovementService() {
     }
@@ -72,8 +74,14 @@ public final class MovementService {
         strengthLevel = source;
     }
 
+    /** Extra max carry weight from gear (phase 3: artifacts on the belt), in kg. */
+    public static void setExtraCarrySource(ToDoubleFunction<ServerPlayer> source) {
+        extraCarry = source;
+    }
+
     public static float maxCarry(ServerPlayer player) {
-        return CarryWeight.maxCarry(strengthLevel.applyAsInt(player), RiftConfig.CARRY_BASE_KG.get(), RiftConfig.CARRY_MAX_STRENGTH_KG.get());
+        float base = CarryWeight.maxCarry(strengthLevel.applyAsInt(player), RiftConfig.CARRY_BASE_KG.get(), RiftConfig.CARRY_MAX_STRENGTH_KG.get());
+        return Math.max(1f, base + (float) extraCarry.applyAsDouble(player));
     }
 
     public static MovementRules.LoadTuning loadTuning() {

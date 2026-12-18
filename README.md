@@ -3,7 +3,7 @@
 A gritty survival mod for Minecraft Java Edition: an exclusion zone full of anomalies, mutants,
 scavengers and soldiers. Everything in it (names, lore, art, sounds and text) is original.
 
-Status: **early development, phases 1 (1a + 1b) and 2 of 15.** See [PLAN.md](PLAN.md) for the roadmap and
+Status: **early development, phases 1 (1a + 1b), 2 and 3 of 15.** See [PLAN.md](PLAN.md) for the roadmap and
 [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Versions used
@@ -55,9 +55,9 @@ The PDA shows the current level and the lowest level ever used in this world.
 | **Rift Walker** | One equal enemy will almost surely win a straight fight. |
 | **Dead Man** | Even a worse-armed enemy kills you head-on. |
 
-All numbers for each level live in `data/rift/difficulty/<level>.json` (22 levers: enemy accuracy
+All numbers for each level live in `data/rift/difficulty/<level>.json` (24 levers: enemy accuracy
 and reaction, damage both ways, AI aggression and tactics, mutant density and speed, loot, stashes,
-prices, fuel, hunger, thirst, fatigue, radiation, fall damage, jam chance, emission warning, Strength
+prices, fuel, hunger, thirst, fatigue, radiation, fall damage, anomaly damage, artifact growth, jam chance, emission warning, Strength
 gain and decay). Every system reads its numbers from the active profile. A datapack can override any file.
 
 ## Config
@@ -105,8 +105,14 @@ One file: `config/rift.toml`, with a section per system.
 | hud | `compass`, `showNumbers` | `true`, `false` | Compass strip; numbers next to bars |
 | hud | `screenEffects`, `blur` | `true`, `true` | Screen effects; blurred vision |
 | hud | `lowHealth` | `0.3` | Health fraction where the heartbeat starts |
+| anomalies | `enabled`, `generate` | `true`, `true` | Anomalies work at all; new anomaly fields generate in new chunks (Overworld until the Rift dimension in phase 4) |
+| anomalies | `detectorRange`, `detectorUpdateTicks` | `20`, `5` | Blocks the detector reaches; how often the server updates it |
+| anomalies | `detectorFastestBeep`, `detectorSlowestBeep` | `2`, `30` | Ticks between beeps right next to an anomaly / at the edge of range |
+| anomalies | `beltSlots` | `3` | Artifact belt slots that work (1 to 5) |
+| anomalies | `artifactRateMult` | `1.0` | Extra multiplier on how fast anomalies grow artifacts (the difficulty profile multiplies it too) |
 | client | `pauseMenuDifficultyButton` | `true` | Show the difficulty button in the pause menu |
 | client | `headBob` | `1.0` | Strength of the Rift head bob (0 = off; also off when vanilla View Bobbing is off) |
+| client | `anomalyHaze` | `true` | Shimmering haze on screen when you stand close to an anomaly |
 
 ## Survival
 
@@ -181,6 +187,49 @@ Weights live in the data map `data/rift/data_maps/item/weight.json` (items or it
 kg or `{"kg": 1.2}`); a datapack can add or change any of them. Items with no entry weigh 0.1 kg,
 block items 0.4 kg (`defaultItemKg` / `defaultBlockKg` in the config).
 
+## Anomalies and artifacts
+
+Anomalies are nearly invisible patches of broken physics. You spot them by their particles, a
+shimmering haze when you get close, and their hum. Each one charges up for a moment when something
+steps in, then discharges.
+
+| Anomaly | Tell | What it does |
+|---|---|---|
+| **Undertow** (gravity) | Swirling grey dust, bits of ground | Pulls you in from a few blocks away, then crushes and throws everything near it |
+| **Kiln** (fire) | Ash and small flames, heat | Dries you out (thirst) when you stand near; burns and sets you on fire |
+| **Static Nest** (electric) | Sparks and blue dust, crackle | Big shock that goes through shields, leaves you slowed |
+| **Caustic Pool** (acid) | Green bubbles | Burns and poisons you and wears down your armor |
+
+Damage is multiplied by the difficulty (Tourist 0.6x up to Dead Man 1.8x). Players in creative or
+spectator mode don't set anomalies off. Mobs do, and so do bolts.
+
+- **Anomaly detector:** hold it in either hand. It beeps faster the closer the nearest anomaly
+  is (range 20 blocks) and stays quiet when nothing is near. Crafted from iron, redstone and copper.
+- **Bolts:** throw one (use) to set an anomaly off from a safe distance, then walk through while it
+  recharges. The bolt falls to the ground and can be picked up again. 8 bolts from one iron ingot.
+- **Artifacts:** anomalies slowly grow artifacts inside their field (about one every half hour of play
+  at Drifter, faster on easy levels, slower on hard ones; at most one waiting per anomaly). Some anomalies
+  already hold one when you find them. Every artifact has a buff and a drawback:
+
+| Artifact | Grows in | Buff | Drawback |
+|---|---|---|---|
+| Lodestone Knot | Undertow | +8 kg carry weight | 5% slower |
+| Feather Husk | Undertow | Half fall damage, safe fall +1.5 blocks | -4 max health |
+| Ember Heart | Kiln | Half damage from Kiln, burning ends sooner | Thirst drains faster |
+| Cinder Glass | Kiln | Stamina refills faster | Radiation slowly rises |
+| Spark Coil | Static Nest | 8% faster | Static Nests hurt more; fatigue builds faster |
+| Quiet Cell | Static Nest | Fatigue drops while worn | -2 max health |
+| Mire Pearl | Caustic Pool | Removes radiation | Hunger drains faster |
+| Bile Stone | Caustic Pool | Slow healing | Radiation slowly rises |
+
+**Artifact belt.** Press **B** to open it (or use an artifact to put it straight on). Three slots work
+by default (`beltSlots`, up to five); only artifacts fit. Artifacts work while they are on the belt,
+not in your pack. The belt drops when you die, unless `keepInventory` is on.
+
+All anomaly numbers are data: `data/rift/data_maps/block/anomaly.json` (radii, damage, timing, throw
+speed and effect levels, which artifacts grow) and `data/rift/data_maps/item/artifact.json` (effects). A datapack can change them
+or add new artifacts. Where fields generate is `data/rift/neoforge/biome_modifier/anomaly_field.json`.
+
 ## HUD
 
 The Rift HUD replaces vanilla hearts, hunger, armor and the hotbar:
@@ -205,6 +254,8 @@ the game's menu blur, so its strength follows the "Menu Background Blur" video s
 | Open the PDA | Use (right-click) while holding the PDA |
 | Eat, drink, use meds | Hold use (right-click) with the item |
 | Lean left / right | Hold **Z** / **C** (Options > Controls > Rift) |
+| Open the artifact belt | **B** |
+| Throw a bolt | Use (right-click) while holding bolts |
 
 The spec asked for Q and E, but those are vanilla's drop and inventory keys, so leaning defaults to
 Z and C. Rebind them in Controls if you prefer. More controls arrive with later phases (plates,

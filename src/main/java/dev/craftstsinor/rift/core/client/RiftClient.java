@@ -1,5 +1,6 @@
 package dev.craftstsinor.rift.core.client;
 
+import dev.craftstsinor.rift.anomalies.client.AnomalyClient;
 import dev.craftstsinor.rift.config.RiftConfig;
 import dev.craftstsinor.rift.core.Rift;
 import dev.craftstsinor.rift.difficulty.client.ClientDifficulty;
@@ -32,6 +33,7 @@ public final class RiftClient {
         modBus.addListener(RiftClient::registerPayloadHandlers);
         RiftHud.register(modBus);
         MovementClient.register(modBus);
+        AnomalyClient.register(modBus);
         NeoForge.EVENT_BUS.addListener(RiftClient::onScreenInit);
         NeoForge.EVENT_BUS.addListener(RiftClient::onLogout);
         PdaClientBridge.setOpener(() -> Minecraft.getInstance().gui.setScreen(new PdaScreen()));
