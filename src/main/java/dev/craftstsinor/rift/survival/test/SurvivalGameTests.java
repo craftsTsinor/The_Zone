@@ -40,6 +40,7 @@ public final class SurvivalGameTests {
         fn.accept("survival_no_free_regen", SurvivalGameTests::noFreeRegen);
         fn.accept("survival_dehydration_hurts", SurvivalGameTests::dehydrationHurts);
         fn.accept("survival_fatigue_effects", SurvivalGameTests::fatigueEffects);
+        fn.accept("survival_recipes", SurvivalGameTests::recipes);
     }
 
     private static SurvivalTuning tuning(DifficultyLevel level) {
@@ -237,6 +238,15 @@ public final class SurvivalGameTests {
         }
         h.assertTrue(p.getHealth() < p.getMaxHealth(), "zero thirst should hurt");
         h.assertTrue(d.has(SurvivalData.FLAG_SEVERELY_DEHYDRATED), "dehydration flag for the HUD");
+        h.succeed();
+    }
+
+    /** Until traders and loot arrive (phases 8 and 9), water and meds must be craftable. */
+    private static void recipes(GameTestHelper h) {
+        for (String name : List.of("bottled_water", "bandage", "field_medkit", "rad_purge")) {
+            var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, dev.craftstsinor.rift.core.Rift.id(name));
+            h.assertTrue(h.getLevel().getServer().getRecipeManager().byKey(key).isPresent(), "missing recipe " + name);
+        }
         h.succeed();
     }
 

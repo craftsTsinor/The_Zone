@@ -6,11 +6,11 @@ import dev.craftstsinor.rift.survival.SurvivalData;
 import dev.craftstsinor.rift.survival.SurvivalRegistries;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.GameType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
-import net.neoforged.neoforge.client.gui.HudLayer;
 import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -46,6 +46,12 @@ public final class RiftHud {
         return mc.gameMode != null && mc.gameMode.canHurtPlayer();
     }
 
+    /** The server runs the Rift meters for us (its survival config is on). */
+    static boolean metersActive() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && data(mc.player).has(SurvivalData.FLAG_ACTIVE);
+    }
+
     static boolean spectator() {
         Minecraft mc = Minecraft.getInstance();
         return mc.gameMode != null && mc.gameMode.getPlayerMode() == GameType.SPECTATOR;
@@ -58,7 +64,12 @@ public final class RiftHud {
     private static void registerLayers(RegisterHudLayersEvent event) {
         // Vanilla layers the Rift HUD replaces (they come back if the HUD is switched off in the config).
         hideWhenActive(event, VanillaHudLayers.PLAYER_HEALTH);
-        hideWhenActive(event, VanillaHudLayers.FOOD_LEVEL);
+        // Vanilla food stays visible if the server doesn't run the Rift meters (survival off in its config).
+        event.wrapLayer(VanillaHudLayers.FOOD_LEVEL, old -> g -> {
+            if (!active() || !metersActive()) {
+                old.render(g);
+            }
+        });
         hideWhenActive(event, VanillaHudLayers.ARMOR_LEVEL);
         event.wrapLayer(VanillaHudLayers.HOTBAR, old -> g -> {
             if (!active() || spectator()) {
@@ -86,8 +97,8 @@ public final class RiftHud {
         event.registerBelow(VanillaHudLayers.CHAT, Rift.id("compass"), CompassStrip::render);
     }
 
-    private static void hideWhenActive(RegisterHudLayersEvent event, net.minecraft.resources.Identifier id) {
-        event.wrapLayer(id, old -> (HudLayer) g -> {
+    private static void hideWhenActive(RegisterHudLayersEvent event, Identifier id) {
+        event.wrapLayer(id, old -> g -> {
             if (!active()) {
                 old.render(g);
             }

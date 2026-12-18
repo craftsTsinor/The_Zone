@@ -58,7 +58,7 @@ public final class SurvivalRegistries {
 
     private static Consumable med(float seconds) {
         return Consumable.builder().consumeSeconds(seconds).animation(ItemUseAnimation.BOW)
-                .sound(SoundEvents.ARMOR_EQUIP_LEATHER).hasConsumeParticles(false).build();
+                .noSound().soundAfterConsume(SoundEvents.ARMOR_EQUIP_LEATHER).hasConsumeParticles(false).build();
     }
 
     private static DeferredItem<Item> consumable(String name, Consumable consumable, int stack) {

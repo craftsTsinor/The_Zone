@@ -35,6 +35,10 @@ final class HudPanels {
     static final int DANGER = 0xFFD88A40;
     static final int CRITICAL = 0xFFD04A3C;
     static final int SELECT = 0xFFC8CCA8;
+    static final int ABSORPTION = 0xC0D8B848;
+    static final int POISONED = 0xFF6E8A3A;
+    static final int WITHERED = 0xFF3A3430;
+    static final int FROZEN = 0xFF8AB0C8;
 
     static final int MARGIN = 6;
     static final int ICON = 9;
@@ -109,15 +113,23 @@ final class HudPanels {
 
         if (RiftHud.survivalMode()) {
             SurvivalData d = RiftHud.data(player);
+            boolean meters = d.has(SurvivalData.FLAG_ACTIVE);
             int y = bottom - ROW;
-            float health = player.getHealth() / Math.max(1f, player.getMaxHealth());
-            bar(g, font, "health", y, barW, health, HEALTH, numbers ? Mth.ceil(player.getHealth()) : -1);
+            float max = Math.max(1f, player.getMaxHealth());
+            bar(g, font, "health", y, barW, player.getHealth() / max, healthColor(player), numbers ? Mth.ceil(player.getHealth()) : -1);
+            float absorption = player.getAbsorptionAmount();
+            if (absorption > 0) {
+                // Extra hearts (golden apple and the like) as a gold strip over the health bar.
+                overlay(g, y, barW, Math.min(1f, absorption / max), ABSORPTION);
+            }
             y -= ROW;
-            boolean out = d.exhausted();
-            int staminaColor = !out ? STAMINA : ((player.tickCount / 5) % 2 == 0 ? STAMINA_OUT : 0xFF8A8670);
-            bar(g, font, "stamina", y, barW, d.stamina() / SurvivalData.MAX, staminaColor, numbers ? Math.round(d.stamina()) : -1);
-            y -= ROW;
-            if (d.radiation() > 0.5f) {
+            if (meters) {
+                boolean out = d.exhausted();
+                int staminaColor = !out ? STAMINA : ((player.tickCount / 5) % 2 == 0 ? STAMINA_OUT : 0xFF8A8670);
+                bar(g, font, "stamina", y, barW, d.stamina() / SurvivalData.MAX, staminaColor, numbers ? Math.round(d.stamina()) : -1);
+                y -= ROW;
+            }
+            if (meters && d.radiation() > 0.5f) {
                 bar(g, font, "radiation", y, barW, d.radiation() / SurvivalData.MAX, RADIATION, numbers ? Math.round(d.radiation()) : -1);
                 y -= ROW;
             }
@@ -126,8 +138,11 @@ final class HudPanels {
                 bar(g, font, "armor", y, barW, Math.min(1f, armor / 20f), ARMOR, numbers ? armor : -1);
                 y -= ROW;
             }
-            statusIcons(g, player, d, y - 2);
+            if (meters) {
+                statusIcons(g, player, d, y - 2);
+            }
         }
+        attackIndicator(g, player);
         heldItem(g, player, w, h);
     }
 
@@ -155,6 +170,54 @@ final class HudPanels {
             int tx = RtlLayout.isRtl() ? barX - 4 - font.width(s) : barX + barW + 4;
             g.text(font, s, tx, y + 1, TEXT, true);
         }
+    }
+
+    private static int healthColor(LocalPlayer player) {
+        if (player.hasEffect(net.minecraft.world.effect.MobEffects.WITHER)) {
+            return WITHERED;
+        }
+        if (player.hasEffect(net.minecraft.world.effect.MobEffects.POISON)) {
+            return POISONED;
+        }
+        if (player.isFullyFrozen()) {
+            return FROZEN;
+        }
+        return HEALTH;
+    }
+
+    /** Draws a strip over an existing bar row (same geometry as {@link #bar}). */
+    private static void overlay(GuiGraphicsExtractor g, int y, int barW, float fraction, int color) {
+        int w = g.guiWidth();
+        int rowW = ICON + 3 + barW;
+        int rowX = RtlLayout.x(0, w, MARGIN, rowW);
+        int barX = RtlLayout.x(rowX, rowW, ICON + 3, barW);
+        int fill = Math.round(Math.clamp(fraction, 0f, 1f) * barW);
+        int by = y + 2;
+        if (RtlLayout.isRtl()) {
+            g.fill(barX + barW - fill, by, barX + barW, by + 2, color);
+        } else {
+            g.fill(barX, by, barX + fill, by + 2, color);
+        }
+    }
+
+    /** Vanilla's "hotbar" attack indicator lived in the hotbar layer we hide; draw a slim version under the crosshair. */
+    private static void attackIndicator(GuiGraphicsExtractor g, LocalPlayer player) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.attackIndicator().get() != net.minecraft.client.AttackIndicatorStatus.HOTBAR) {
+            return;
+        }
+        float scale = player.getAttackStrengthScale(0f);
+        if (scale >= 1f) {
+            return;
+        }
+        int w = 20;
+        int x = (g.guiWidth() - HOTBAR_W) / 2 + HOTBAR_W + 6;
+        if (RtlLayout.isRtl()) {
+            x = (g.guiWidth() - HOTBAR_W) / 2 - 6 - w;
+        }
+        int y = g.guiHeight() - SLOT / 2 - 3;
+        g.fill(x - 1, y - 1, x + w + 1, y + 3, BG);
+        g.fill(x, y, x + Math.round(scale * w), y + 2, SELECT);
     }
 
     private record Status(String icon, int color, int count) {

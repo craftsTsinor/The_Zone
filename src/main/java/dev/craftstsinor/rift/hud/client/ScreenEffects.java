@@ -38,6 +38,11 @@ final class ScreenEffects {
         return RiftHud.visible() && RiftHud.survivalMode() && RiftConfig.HUD_SCREEN_EFFECTS.get();
     }
 
+    /** Effects that come from the Rift meters need the server to run them. */
+    private static boolean metersOn(LocalPlayer player) {
+        return RiftHud.data(player).has(SurvivalData.FLAG_ACTIVE);
+    }
+
     static float lowHealth(LocalPlayer player) {
         float frac = player.getHealth() / Math.max(1f, player.getMaxHealth());
         float mark = RiftConfig.HUD_LOW_HEALTH.get().floatValue();
@@ -75,7 +80,7 @@ final class ScreenEffects {
             return;
         }
         SurvivalData d = RiftHud.data(mc.player);
-        if (d.has(SurvivalData.FLAG_SEVERELY_DEHYDRATED) || d.fatigue() >= 90f || d.blurTicks() > 0) {
+        if (metersOn(mc.player) && (d.has(SurvivalData.FLAG_SEVERELY_DEHYDRATED) || d.has(SurvivalData.FLAG_FATIGUE_BLUR) || d.blurTicks() > 0)) {
             g.nextStratum();
             g.blurBeforeThisStratum();
         }
@@ -90,17 +95,18 @@ final class ScreenEffects {
         SurvivalData d = RiftHud.data(player);
         float partial = g.deltaTracker().getGameTimeDeltaPartialTick(false);
 
+        boolean meters = metersOn(player);
         // Fatigue: the edges darken.
-        if (d.has(SurvivalData.FLAG_FATIGUE_HIGH)) {
+        if (meters && d.has(SurvivalData.FLAG_FATIGUE_HIGH)) {
             float f = Math.clamp((d.fatigue() - 50f) / 50f, 0.3f, 1f);
             vignette(g, ARGB.color(f * 0.75f, 0x000000));
         }
         // Dehydration: a dry, washed-out tint at the edges.
-        if (d.has(SurvivalData.FLAG_DEHYDRATED)) {
+        if (meters && d.has(SurvivalData.FLAG_DEHYDRATED)) {
             vignette(g, ARGB.color(d.has(SurvivalData.FLAG_SEVERELY_DEHYDRATED) ? 0.55f : 0.3f, 0xC8B488));
         }
         // Radiation: static noise that thickens with dose.
-        if (d.radiation() >= 10f) {
+        if (meters && d.radiation() >= 10f) {
             float a = Math.clamp((d.radiation() - 10f) / 90f, 0f, 1f) * 0.45f;
             if (d.has(SurvivalData.FLAG_RADIATION_HURTS)) {
                 a += 0.08f;

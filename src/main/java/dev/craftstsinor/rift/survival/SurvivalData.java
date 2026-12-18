@@ -22,6 +22,9 @@ public final class SurvivalData {
     public static final int FLAG_FATIGUE_HIGH = 4;
     public static final int FLAG_RADIATION_HURTS = 8;
     public static final int FLAG_STARVING = 16;
+    public static final int FLAG_FATIGUE_BLUR = 32;
+    /** The server runs the Rift meters for this player (survival enabled in its config). */
+    public static final int FLAG_ACTIVE = 64;
 
     public static final MapCodec<SurvivalData> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                     com.mojang.serialization.Codec.FLOAT.optionalFieldOf("stamina", MAX).forGetter(d -> d.stamina),

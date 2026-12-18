@@ -49,7 +49,7 @@ public final class SurvivalRules {
             d.setBlurTicks(d.blurTicks() - 1);
         }
 
-        int flags = 0;
+        int flags = SurvivalData.FLAG_ACTIVE;
         if (d.thirst() < t.thirstStage1()) {
             flags |= SurvivalData.FLAG_DEHYDRATED;
         }
@@ -58,6 +58,9 @@ public final class SurvivalRules {
         }
         if (d.fatigue() >= t.fatigueHigh()) {
             flags |= SurvivalData.FLAG_FATIGUE_HIGH;
+        }
+        if (d.fatigue() >= t.fatigueBlur()) {
+            flags |= SurvivalData.FLAG_FATIGUE_BLUR;
         }
         if (radiationInterval(d.radiation(), t) > 0) {
             flags |= SurvivalData.FLAG_RADIATION_HURTS;

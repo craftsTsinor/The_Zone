@@ -31,7 +31,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -114,9 +115,10 @@ public final class SurvivalService {
         }
         if (!applies(player) || !DifficultyProfiles.isLoaded()) {
             removeSlowdown(player);
-            if (enabled()) {
-                syncIfDirty(player, get(player));
-            }
+            SurvivalData d = get(player);
+            // Tells the client HUD whether this server runs the Rift meters at all.
+            d.setFlags(enabled() ? d.flags() | SurvivalData.FLAG_ACTIVE : 0);
+            syncIfDirty(player, d);
             return;
         }
         tick(player);
@@ -132,7 +134,7 @@ public final class SurvivalService {
         d.lastZ = player.getZ();
         boolean moving = dx * dx + dz * dz > 1.0e-4;
         boolean sprinting = player.isSprinting() && moving;
-        boolean resting = player.isSleeping() || player.isCrouching() || !moving;
+        boolean resting = player.isSleeping() || !moving;
         SurvivalRules.Damage damage = SurvivalRules.tick(d, t, new SurvivalRules.Activity(sprinting, moving, resting));
         if (d.exhausted() && player.isSprinting()) {
             player.setSprinting(false);
@@ -164,6 +166,8 @@ public final class SurvivalService {
      * Vanilla food is replaced by the Rift meters. Holding vanilla food at a fixed level switches off its
      * free health regeneration and its own hunger, and lets us block sprinting the vanilla way when out of stamina.
      */
+    // Note: vanilla exhaustion (sprinting, jumping) can still drop the vanilla level to 16 during the same tick;
+    // it is pinned back on the next tick. That costs an extra health packet now and then and has no effect.
     public static void pinVanillaFood(ServerPlayer player, SurvivalData d) {
         FoodData food = player.getFoodData();
         food.setFoodLevel(d.exhausted() ? EXHAUSTED_FOOD : PINNED_FOOD);
@@ -194,8 +198,9 @@ public final class SurvivalService {
 
     /** Severe dehydration makes you dizzy (vanilla nausea, without an effect icon). */
     private static void applyDizziness(ServerPlayer player, SurvivalData d, SurvivalTuning t) {
-        if (d.thirst() < t.thirstStage2() && player.tickCount % 40 == 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 0, true, false, false));
+        int every = RiftConfig.DIZZINESS_TICKS.get();
+        if (every > 0 && d.thirst() < t.thirstStage2() && player.tickCount % every == 0) {
+            player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, every * 2 + 20, 0, true, false, false));
         }
     }
 
@@ -240,16 +245,31 @@ public final class SurvivalService {
         }
     }
 
+    /**
+     * A full night's sleep resets fatigue. The game wakes sleepers "gently" (not forcefully) only when enough
+     * players slept through; leaving the bed early is a forceful wake-up and doesn't count. This also works
+     * when the daylight cycle is off, where no time skip happens.
+     */
     @SubscribeEvent
-    static void onSleepFinished(SleepFinishedTimeEvent event) {
-        if (!enabled() || !(event.getLevel() instanceof ServerLevel level)) {
-            return;
+    static void onWakeUp(PlayerWakeUpEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && enabled() && !event.wakeImmediately() && player.isSleepingLongEnough()) {
+            get(player).setFatigue(0f);
         }
-        for (ServerPlayer player : level.players()) {
-            if (player.isSleeping()) {
-                get(player).setFatigue(0f);
-            }
+    }
+
+    /**
+     * Survival damage (bleeding, radiation, dehydration) must not eat or be eaten by the invulnerability window
+     * of real hits: the types are tagged bypasses_cooldown, and here they leave no window behind.
+     */
+    @SubscribeEvent
+    static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer && isSurvivalDamage(event.getSource())) {
+            event.getContainer().setPostAttackInvulnerabilityTicks(0);
         }
+    }
+
+    public static boolean isSurvivalDamage(DamageSource source) {
+        return source.is(SurvivalRegistries.DEHYDRATION) || source.is(SurvivalRegistries.BLEEDING) || source.is(SurvivalRegistries.RADIATION);
     }
 
     @SubscribeEvent
@@ -301,9 +321,9 @@ public final class SurvivalService {
         }
         if (e.sicknessChance() > 0 && player.getRandom().nextFloat() < e.sicknessChance()) {
             // Sickness from dirty water: queasy and drained.
-            player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0));
-            d.setHunger(d.hunger() - 10f);
-            d.setStamina(d.stamina() - 30f);
+            player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, RiftConfig.SICKNESS_TICKS.get(), 0));
+            d.setHunger((float) (d.hunger() - RiftConfig.SICKNESS_HUNGER.get()));
+            d.setStamina((float) (d.stamina() - RiftConfig.SICKNESS_STAMINA.get()));
         }
     }
 

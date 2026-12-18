@@ -37,7 +37,24 @@ Built on the same pinned versions as 0.1.0 (Minecraft 26.4, NeoForge 26.4.0.34-b
   exhaustion and recovery, radiation damage, bleeding and bandages, every consumable, no free regeneration,
   dehydration damage, fatigue slowdown.
 
+### Fixed after cold review
+- Water and meds can now be crafted (bottled water, bandage, field medkit, Rad-Purge), so raw water and radiation
+  aren't a one-way trap before traders and loot exist; raw water now adds less radiation (2) and sickens less often.
+- Bleeding, radiation and dehydration damage ignore Protection, Resistance and damage cooldown, and leave no
+  invulnerability window behind (so they neither eat nor get eaten by real hits).
+- Sleep resets fatigue on any full night's sleep (also with the daylight cycle off), not only when time skips.
+- Crouch-walking no longer refills stamina at the resting rate.
+- Fatigue blur mark, dizziness and dirty-water sickness numbers moved to `[survival]` config; the server tells the
+  client when fatigue blur applies.
+- The HUD keeps vanilla food and hides Rift meters when the server runs with survival off.
+- Health bar shows poison, wither, freezing and absorption; the hotbar attack indicator is back.
+- Meds no longer replay their sound every few ticks while in use.
+- Translation fixes (Hebrew compass points, medkit name, gender-neutral command text; "Water"/"Food" meter names).
+
 ### Choices made without the owner (overnight)
+- Dying resets all meters (radiation included).
+- Screen effects are textured overlays plus the game's menu blur instead of JSON post-effect chains (PLAN 2.3):
+  simpler, and safe on both backends. Post chains can come later where an effect needs one (psy distortion, phase 10).
 - Psy and armor-plate bars are not drawn yet: the psy meter arrives in phase 10, plates in phase 6. The overloaded and
   sore-muscle icons arrive with carry weight (phase 2) and training (phase 8).
 - Vanilla's XP bar, air bubbles and mount health are kept (they have no Rift replacement yet).

@@ -65,8 +65,8 @@
   "item.rift.rad_purge": "Rad-Purge Tablets",
   "rift.meter.stamina": "Stamina",
   "rift.meter.fatigue": "Fatigue",
-  "rift.meter.hunger": "Hunger",
-  "rift.meter.thirst": "Thirst",
+  "rift.meter.hunger": "Food",
+  "rift.meter.thirst": "Water",
   "rift.meter.radiation": "Radiation",
   "rift.meter.bleeding": "Bleeding",
   "rift.command.survival.value": "%s: %s",
@@ -158,5 +158,15 @@
   "rift.config.hud.blur": "Blurred vision",
   "rift.config.hud.blur.tooltip": "Blur the world when dehydrated, exhausted or drunk.",
   "rift.config.hud.low_health": "Low-health mark",
-  "rift.config.hud.low_health.tooltip": "Health fraction below which your heart pounds."
+  "rift.config.hud.low_health.tooltip": "Health fraction below which your heart pounds.",
+  "rift.config.survival.fatigue_blur": "Blurred vision from fatigue at",
+  "rift.config.survival.fatigue_blur.tooltip": "Fatigue level from which your vision blurs.",
+  "rift.config.survival.dizziness": "Dizziness interval",
+  "rift.config.survival.dizziness.tooltip": "While severely dehydrated, dizziness returns every this many ticks. 0 = none.",
+  "rift.config.survival.sickness_ticks": "Sickness duration",
+  "rift.config.survival.sickness_ticks.tooltip": "How long dirty water makes you queasy (ticks).",
+  "rift.config.survival.sickness_hunger": "Sickness: food lost",
+  "rift.config.survival.sickness_hunger.tooltip": "Food meter lost when dirty water makes you sick.",
+  "rift.config.survival.sickness_stamina": "Sickness: stamina lost",
+  "rift.config.survival.sickness_stamina.tooltip": "Stamina lost when dirty water makes you sick."
 }

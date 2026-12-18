@@ -30,7 +30,12 @@ public final class RiftConfig {
     public static final ModConfigSpec.DoubleValue FATIGUE_FULL_DAYS;
     public static final ModConfigSpec.DoubleValue SPRINT_FATIGUE_MULT;
     public static final ModConfigSpec.DoubleValue FATIGUE_HIGH;
+    public static final ModConfigSpec.DoubleValue FATIGUE_BLUR;
     public static final ModConfigSpec.DoubleValue FATIGUE_SLOWDOWN;
+    public static final ModConfigSpec.IntValue DIZZINESS_TICKS;
+    public static final ModConfigSpec.IntValue SICKNESS_TICKS;
+    public static final ModConfigSpec.DoubleValue SICKNESS_HUNGER;
+    public static final ModConfigSpec.DoubleValue SICKNESS_STAMINA;
     public static final ModConfigSpec.DoubleValue FATIGUE_STAMINA_REGEN_MULT;
     public static final ModConfigSpec.DoubleValue STAMINA_SPRINT_DRAIN;
     public static final ModConfigSpec.DoubleValue STAMINA_JUMP_COST;
@@ -124,6 +129,10 @@ public final class RiftConfig {
                 .comment("Fatigue (0-100) from which you move slower, recover stamina slower and your vision darkens.")
                 .translation("rift.config.survival.fatigue_high")
                 .defineInRange("fatigueHigh", 70.0, 1.0, 100.0);
+        FATIGUE_BLUR = BUILDER
+                .comment("Fatigue (0-100) from which your vision blurs.")
+                .translation("rift.config.survival.fatigue_blur")
+                .defineInRange("fatigueBlur", 90.0, 1.0, 100.0);
         FATIGUE_SLOWDOWN = BUILDER
                 .comment("Movement speed lost at full fatigue (0.2 = 20% slower). Starts at the high-fatigue mark.")
                 .translation("rift.config.survival.fatigue_slowdown")
@@ -168,6 +177,22 @@ public final class RiftConfig {
                 .comment("Stamina regeneration multiplier while dehydrated.")
                 .translation("rift.config.survival.dehydration_regen")
                 .defineInRange("dehydrationStaminaRegenMult", 0.5, 0.0, 1.0);
+        DIZZINESS_TICKS = BUILDER
+                .comment("While severely dehydrated, dizziness (nausea) is renewed every this many ticks. 0 = no dizziness.")
+                .translation("rift.config.survival.dizziness")
+                .defineInRange("dizzinessTicks", 40, 0, 24000);
+        SICKNESS_TICKS = BUILDER
+                .comment("How long sickness from dirty water makes you queasy (ticks).")
+                .translation("rift.config.survival.sickness_ticks")
+                .defineInRange("sicknessTicks", 200, 0, 24000);
+        SICKNESS_HUNGER = BUILDER
+                .comment("Hunger lost when dirty water makes you sick.")
+                .translation("rift.config.survival.sickness_hunger")
+                .defineInRange("sicknessHunger", 10.0, 0.0, 100.0);
+        SICKNESS_STAMINA = BUILDER
+                .comment("Stamina lost when dirty water makes you sick.")
+                .translation("rift.config.survival.sickness_stamina")
+                .defineInRange("sicknessStamina", 30.0, 0.0, 100.0);
         STARVE_DAMAGE_INTERVAL = BUILDER
                 .comment("Ticks between 1 point (half a heart) of damage while starving (hunger at 0).")
                 .translation("rift.config.survival.starve_interval")

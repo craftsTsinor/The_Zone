@@ -10,7 +10,7 @@ import dev.craftstsinor.rift.difficulty.DifficultyProfile;
  */
 public record SurvivalTuning(
         double hungerPerTick, double thirstPerTick, double sprintThirstMult,
-        double fatiguePerTick, double sprintFatigueMult, double fatigueHigh, double fatigueSlowdown, double fatigueRegenMult,
+        double fatiguePerTick, double sprintFatigueMult, double fatigueHigh, double fatigueBlur, double fatigueSlowdown, double fatigueRegenMult,
         double sprintDrain, double regenMoving, double regenStill, double recoverAt,
         double thirstStage1, double thirstStage2, double dehydrationRegenMult,
         int starveInterval, int dehydrationInterval,
@@ -28,6 +28,7 @@ public record SurvivalTuning(
                 SurvivalData.MAX / (RiftConfig.FATIGUE_FULL_DAYS.get() * DAY) * profile.get(DifficultyLever.FATIGUE_RATE_MULT),
                 RiftConfig.SPRINT_FATIGUE_MULT.get(),
                 RiftConfig.FATIGUE_HIGH.get(),
+                RiftConfig.FATIGUE_BLUR.get(),
                 RiftConfig.FATIGUE_SLOWDOWN.get(),
                 RiftConfig.FATIGUE_STAMINA_REGEN_MULT.get(),
                 RiftConfig.STAMINA_SPRINT_DRAIN.get(),
