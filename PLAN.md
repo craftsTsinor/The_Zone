@@ -35,7 +35,7 @@ Status: **approved 2026-12-18.** Phase 1a done.
 | Package | Owns |
 |---|---|
 | `core` | Mod entry point, registries, shared utilities, service locator, combat-state tracker |
-| `config` | The single config file (`rift-common.toml`) with one section per system (enable toggle + tuning) |
+| `config` | The single config file (`rift.toml`) with one section per system (enable toggle + tuning) |
 | `lang` | Translation key helpers, RTL layout helper (`RtlLayout`) used by every custom screen |
 | `net` | Payload registration (`CustomPacketPayload`), client intent packets, sync packets |
 | `data` | JSON loaders (datapack registries and reload listeners), codecs, validation, sync to clients |
