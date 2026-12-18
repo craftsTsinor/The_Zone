@@ -40,6 +40,14 @@ Built on the same pinned versions as 0.1.0 (Minecraft 26.4, NeoForge 26.4.0.34-b
   entity id (`AvatarRenderState.id`).
 - Network protocol version bumped to 2 (new payloads `movement_settings`, `lean`).
 
+### Fixed after cold review
+- Lean packets are rate-limited per second (10) instead of by a 2-tick gap, so switching Z to C quickly isn't lost;
+  the client also resends a lean the server didn't get after 4 ticks instead of 10.
+- The lean camera shift is level and sideways (world space), the same path the server checks for walls, instead of
+  following the tilted camera down.
+- Double-tap-forward sprint works with inertia (vanilla now sees the real keys from the last tick).
+- Head bob fades out in the air instead of snapping off when you leave the ground.
+
 ### Choices made without the owner (overnight)
 - Lean keys default to Z and C instead of the spec's Q and E, which are vanilla drop and inventory.
 - Lean is hold-to-lean (not a toggle). Leaning slows you by 30% and blocks sprinting.
@@ -48,6 +56,12 @@ Built on the same pinned versions as 0.1.0 (Minecraft 26.4, NeoForge 26.4.0.34-b
 - Fall damage scales with difficulty (new lever), the other movement numbers are config tuning.
 - Rift footsteps replace vanilla step sounds for the mapped surfaces only, and only for players (mobs keep theirs).
 - Head bob respects vanilla's View Bobbing switch (off there means off here, for motion-sick players).
+
+### Known limits
+- While leaning, the crosshair, block outline and block use still work from your upright eyes; only the view moves.
+  Phase 5 weapons will shoot from the leaned eye position (`MovementService.eyePosition`).
+- Inertia and no auto-jump run on the client, like all vanilla player movement; a modified client could skip them.
+- Other players' lean tilt eases once per tick, so it can look slightly steppy.
 
 ### Not verified here
 - Client visuals (lean camera and tilt direction, head bob, inventory line, footstep sound quality) can't run in

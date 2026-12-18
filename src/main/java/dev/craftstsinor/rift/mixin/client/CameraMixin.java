@@ -1,7 +1,9 @@
 package dev.craftstsinor.rift.mixin.client;
 
 import dev.craftstsinor.rift.movement.client.LeanClient;
+import dev.craftstsinor.rift.movement.MovementRules;
 import net.minecraft.client.Camera;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,14 +20,21 @@ abstract class CameraMixin {
     private boolean detached;
 
     @Shadow
-    protected abstract void move(float forwards, float up, float right);
+    private Vec3 position;
+
+    @Shadow
+    private float yRot;
+
+    @Shadow
+    protected abstract void setPosition(Vec3 position);
 
     @Inject(method = "alignWithEntity(F)V", at = @At("TAIL"), require = 0)
     private void rift$lean(float partialTicks, CallbackInfo ci) {
         if (!this.detached) {
             float offset = LeanClient.cameraOffset(partialTicks);
             if (offset != 0f) {
-                this.move(0f, 0f, offset);
+                // Level sideways shift (not in the tilted camera frame), the same path the server checks for walls.
+                this.setPosition(this.position.add(MovementRules.rightOf(this.yRot).scale(offset)));
             }
         }
     }

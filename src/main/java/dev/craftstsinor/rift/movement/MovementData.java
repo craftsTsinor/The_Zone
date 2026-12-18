@@ -50,7 +50,8 @@ public final class MovementData {
     float leanProgress;
     /** Sideways eye offset (blocks, + = right) after walls are taken into account. */
     float leanOffset;
-    long lastLeanPacketTick = Long.MIN_VALUE;
+    long leanWindowStart = Long.MIN_VALUE / 2;
+    int leanPackets;
     int syncCooldown;
     boolean dirty = true;
 

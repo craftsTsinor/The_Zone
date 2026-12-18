@@ -46,6 +46,8 @@ import org.joml.Quaternionf;
 public final class MovementClient {
     /** Movement input after inertia (strafe = x, forward = y). */
     private static Vec2 smoothed = Vec2.ZERO;
+    /** The real key input of this tick, put back after the tick so vanilla's double-tap sprint sees the keys. */
+    private static Vec2 raw;
     /** Whether each RenderLivingEvent.Pre pushed a pose, so Post pops exactly what Pre pushed. */
     private static final Deque<Boolean> POSE_PUSHED = new ArrayDeque<>();
 
@@ -94,6 +96,7 @@ public final class MovementClient {
             float load = MovementService.get(player).load();
             smoothed = MovementRules.inertiaStep(smoothed, wanted, MovementRules.accelTicks(s.accelTicks(), load, s.inertiaLoadFactor()), s.decelTicks());
             input.moveVector = smoothed;
+            raw = wanted;
         } else {
             smoothed = wanted;
         }
@@ -120,6 +123,12 @@ public final class MovementClient {
             return;
         }
         LeanClient.tick(mc);
+        if (raw != null) {
+            // Vanilla arms double-tap-forward sprint from last tick's input; with inertia that would still read
+            // "moving forward" for a few ticks after letting go, so hand it the real keys.
+            player.input.moveVector = raw;
+            raw = null;
+        }
         if (player.isSprinting() && sprintBlocked(player)) {
             player.setSprinting(false);
         }
@@ -138,11 +147,11 @@ public final class MovementClient {
         float pitch = event.getPitch();
         float yaw = event.getYaw();
         double strength = RiftConfig.HEAD_BOB.get();
-        if (strength > 0 && mc.options.bobView().get() && player.onGround()) {
+        if (strength > 0 && mc.options.bobView().get()) {
             float walk = player.avatarState().getInterpolatedWalkDistance(pt) * (float) Math.PI;
             float bob = player.avatarState().getInterpolatedBob(pt);
             float heavy = 1f + 0.5f * Math.clamp(MovementService.get(player).load(), 0f, 1.5f);
-            // A heavier, slower dip on each footfall and a small side-to-side sway, on top of vanilla bobbing.
+            // bob fades out by itself in the air. A heavier, slower dip on each footfall and a small side-to-side sway, on top of vanilla bobbing.
             pitch += (float) (Math.abs(net.minecraft.util.Mth.cos(walk)) * bob * 6.0 * strength * heavy);
             yaw += (float) (net.minecraft.util.Mth.sin(walk) * bob * 1.5 * strength);
             roll += (float) (net.minecraft.util.Mth.sin(walk) * bob * 2.0 * strength * heavy);

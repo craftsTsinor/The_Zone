@@ -226,13 +226,16 @@ public final class MovementGameTests {
         ServerPlayer p = player(h, "rift-lean");
         p.setPos(h.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(1, 1, 1))));
         p.setYRot(0f);
-        MovementService.handleLean(p, 1);
+        // Spam: only the first packets of the window count, so the flood of "left" after them is ignored.
+        for (int i = 0; i < MovementService.LEAN_PACKETS_PER_WINDOW; i++) {
+            MovementService.handleLean(p, 1);
+        }
         MovementService.handleLean(p, -1);
         for (int i = 0; i < ticks; i++) {
             MovementService.tick(p);
         }
         MovementData d = MovementService.get(p);
-        h.assertValueEqual(d.lean(), 1, "second packet in the same tick is dropped; leaning right");
+        h.assertValueEqual(d.lean(), 1, "packets past the limit are dropped; leaning right");
         h.assertTrue(near(MovementService.leanProgress(p), 1), "full lean after the lean time");
         double wallGap = 0.5 - MovementRules.LEAN_WALL_MARGIN;
         Vec3 eye = MovementService.eyePosition(p);

@@ -42,8 +42,9 @@ public final class MovementService {
     private static final double VANILLA_SAFE_FALL = 3.0;
     private static final int WEIGHT_INTERVAL = 5;
     private static final int SYNC_INTERVAL = 4;
-    /** Lean packets closer than this many ticks are dropped (letting go is always accepted). */
-    private static final int LEAN_PACKET_GAP = 2;
+    /** At most this many lean packets per window are accepted (letting go is always accepted). */
+    public static final int LEAN_PACKETS_PER_WINDOW = 10;
+    private static final int LEAN_WINDOW_TICKS = 20;
 
     /** Strength level (0-10) for max carry weight. Phase 8 (workout parks) plugs the real level in here. */
     private static ToIntFunction<ServerPlayer> strengthLevel = p -> 0;
@@ -111,15 +112,19 @@ public final class MovementService {
 
     // ---- Intents ----
 
-    /** A lean request from the client. Validated every tick; spam is dropped. */
+    /** A lean request from the client. Validated every tick; spam beyond a few packets a second is dropped. */
     public static void handleLean(ServerPlayer player, int direction) {
         MovementData d = get(player);
         int dir = Math.clamp(direction, -1, 1);
         long now = player.level().getGameTime();
-        if (dir != 0 && d.lastLeanPacketTick != Long.MIN_VALUE && now - d.lastLeanPacketTick < LEAN_PACKET_GAP) {
+        if (now - d.leanWindowStart >= LEAN_WINDOW_TICKS || now < d.leanWindowStart) {
+            d.leanWindowStart = now;
+            d.leanPackets = 0;
+        }
+        d.leanPackets++;
+        if (dir != 0 && d.leanPackets > LEAN_PACKETS_PER_WINDOW) {
             return;
         }
-        d.lastLeanPacketTick = now;
         d.requestedLean = dir;
     }
 

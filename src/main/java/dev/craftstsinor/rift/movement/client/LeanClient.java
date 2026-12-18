@@ -48,7 +48,7 @@ public final class LeanClient {
         }
         long now = player.level().getGameTime();
         // Send on change; resend now and then if the server's view drifted (a dropped packet).
-        if (wanted != sent || (wanted != data.lean() && now - lastSendTick > 10)) {
+        if (wanted != sent || (wanted != data.lean() && now - lastSendTick > 4)) {
             ClientPacketDistributor.sendToServer(new LeanPayload(wanted));
             sent = wanted;
             lastSendTick = now;
