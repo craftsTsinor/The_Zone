@@ -76,11 +76,10 @@ Built on the same pinned versions as 0.1.0 (Minecraft 26.4, NeoForge 26.4.0.34-b
 - Fake test players aren't in the level's entity list, so the GameTests drive player hits directly; the full
   discharge path is tested on a mob.
 
+### Verified
+- `./gradlew build` and `./gradlew runGameTestServer` pass (39/39 GameTests).
+
 ### Not verified here
-- **This build was not compiled or tested.** Installing Java 25 in this session was blocked, so `./gradlew build`
-  and `./gradlew runGameTestServer` did not run. The code was type-checked with the Eclipse compiler against the
-  Minecraft 26.4 and NeoForge jars instead; the only errors left are NeoForge-patched methods that compiler can't
-  see. Run the build before merging.
 - Client visuals and sounds (particles, haze, beeps, belt screen) need an in-game check.
 
 ## 0.3.0: phase 2, realistic movement and carry weight (2026-12-18)
