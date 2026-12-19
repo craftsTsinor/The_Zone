@@ -5,6 +5,7 @@ import dev.craftstsinor.rift.core.Rift;
 import dev.craftstsinor.rift.difficulty.DifficultyLever;
 import dev.craftstsinor.rift.difficulty.DifficultyProfiles;
 import dev.craftstsinor.rift.difficulty.DifficultyService;
+import dev.craftstsinor.rift.movement.MovementService;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -135,7 +136,7 @@ public final class SurvivalService {
         boolean moving = dx * dx + dz * dz > 1.0e-4;
         boolean sprinting = player.isSprinting() && moving;
         boolean resting = player.isSleeping() || !moving;
-        SurvivalRules.Damage damage = SurvivalRules.tick(d, t, new SurvivalRules.Activity(sprinting, moving, resting));
+        SurvivalRules.Damage damage = SurvivalRules.tick(d, t, new SurvivalRules.Activity(sprinting, moving, resting, MovementService.thirstMultiplier(player)));
         if (d.exhausted() && player.isSprinting()) {
             player.setSprinting(false);
         }
@@ -170,7 +171,8 @@ public final class SurvivalService {
     // it is pinned back on the next tick. That costs an extra health packet now and then and has no effect.
     public static void pinVanillaFood(ServerPlayer player, SurvivalData d) {
         FoodData food = player.getFoodData();
-        food.setFoodLevel(d.exhausted() ? EXHAUSTED_FOOD : PINNED_FOOD);
+        // Overloaded or leaning (movement) blocks sprinting the same way as running out of stamina.
+        food.setFoodLevel(d.exhausted() || MovementService.sprintBlocked(player) ? EXHAUSTED_FOOD : PINNED_FOOD);
         food.setSaturation(0f);
     }
 

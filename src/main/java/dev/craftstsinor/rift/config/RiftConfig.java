@@ -58,6 +58,37 @@ public final class RiftConfig {
     public static final ModConfigSpec.IntValue RADIATION_FAST_INTERVAL;
     public static final ModConfigSpec.DoubleValue HUNGER_PER_VANILLA_NUTRITION;
 
+    // [movement]: realistic movement and carry weight. Fall damage scales with the difficulty profile; the rest is tuning.
+    public static final ModConfigSpec.BooleanValue MOVEMENT_ENABLED;
+    public static final ModConfigSpec.IntValue INERTIA_ACCEL_TICKS;
+    public static final ModConfigSpec.IntValue INERTIA_DECEL_TICKS;
+    public static final ModConfigSpec.DoubleValue INERTIA_LOAD_FACTOR;
+    public static final ModConfigSpec.DoubleValue JUMP_STRENGTH_MULT;
+    public static final ModConfigSpec.DoubleValue OVERLOAD_JUMP_MULT;
+    public static final ModConfigSpec.DoubleValue SAFE_FALL_DISTANCE;
+    public static final ModConfigSpec.DoubleValue LOAD_FALL_DAMAGE_EXTRA;
+    public static final ModConfigSpec.BooleanValue DISABLE_AUTO_JUMP;
+    public static final ModConfigSpec.DoubleValue CARRY_BASE_KG;
+    public static final ModConfigSpec.DoubleValue CARRY_MAX_STRENGTH_KG;
+    public static final ModConfigSpec.DoubleValue DEFAULT_ITEM_KG;
+    public static final ModConfigSpec.DoubleValue DEFAULT_BLOCK_KG;
+    public static final ModConfigSpec.DoubleValue LOAD_COMFORT;
+    public static final ModConfigSpec.DoubleValue LOAD_HEAVY_SLOWDOWN;
+    public static final ModConfigSpec.DoubleValue OVERLOAD_SLOWDOWN;
+    public static final ModConfigSpec.DoubleValue OVERLOAD_MAX_SLOWDOWN;
+    public static final ModConfigSpec.DoubleValue OVERLOAD_LIMIT;
+    public static final ModConfigSpec.DoubleValue HEAVY_THIRST_MULT;
+    public static final ModConfigSpec.BooleanValue LEAN_ENABLED;
+    public static final ModConfigSpec.DoubleValue LEAN_DISTANCE;
+    public static final ModConfigSpec.DoubleValue LEAN_ANGLE;
+    public static final ModConfigSpec.IntValue LEAN_TICKS;
+    public static final ModConfigSpec.DoubleValue LEAN_SLOWDOWN;
+    public static final ModConfigSpec.BooleanValue FOOTSTEPS_ENABLED;
+    public static final ModConfigSpec.DoubleValue FOOTSTEP_VOLUME;
+    public static final ModConfigSpec.DoubleValue FOOTSTEP_CROUCH;
+    public static final ModConfigSpec.DoubleValue FOOTSTEP_SPRINT;
+    public static final ModConfigSpec.DoubleValue FOOTSTEP_LOAD_NOISE;
+
     // [hud]
     public static final ModConfigSpec.BooleanValue HUD_ENABLED;
     public static final ModConfigSpec.BooleanValue HUD_COMPASS;
@@ -68,6 +99,7 @@ public final class RiftConfig {
 
     // [client]
     public static final ModConfigSpec.BooleanValue SHOW_PAUSE_MENU_DIFFICULTY_BUTTON;
+    public static final ModConfigSpec.DoubleValue HEAD_BOB;
 
     static {
         BUILDER.push("difficulty");
@@ -239,6 +271,125 @@ public final class RiftConfig {
                 .defineInRange("hungerPerVanillaNutrition", 5.0, 0.0, 50.0);
         BUILDER.pop();
 
+        BUILDER.push("movement");
+        MOVEMENT_ENABLED = BUILDER
+                .comment("Turn realistic movement on: inertia, lower jump, heavier falls, carry weight, leaning, Rift footsteps, no auto-jump.")
+                .translation("rift.config.movement.enabled")
+                .define("enabled", true);
+        INERTIA_ACCEL_TICKS = BUILDER
+                .comment("Ticks to reach full walking speed from a standstill (with an empty pack). 0 = no inertia.")
+                .translation("rift.config.movement.accel_ticks")
+                .defineInRange("inertiaAccelTicks", 6, 0, 40);
+        INERTIA_DECEL_TICKS = BUILDER
+                .comment("Ticks to come to a stop after letting go of the movement keys. 0 = instant stop.")
+                .translation("rift.config.movement.decel_ticks")
+                .defineInRange("inertiaDecelTicks", 4, 0, 40);
+        INERTIA_LOAD_FACTOR = BUILDER
+                .comment("How much a full pack slows acceleration: ticks are multiplied by 1 + this x load (load 1 = at max carry weight).")
+                .translation("rift.config.movement.load_inertia")
+                .defineInRange("inertiaLoadFactor", 1.0, 0.0, 5.0);
+        JUMP_STRENGTH_MULT = BUILDER
+                .comment("Jump strength multiplier. 0.9 is about 1.05 blocks high (vanilla 1.25), so you can still climb one block.")
+                .translation("rift.config.movement.jump")
+                .defineInRange("jumpStrengthMult", 0.9, 0.5, 1.5);
+        OVERLOAD_JUMP_MULT = BUILDER
+                .comment("Extra jump multiplier while overloaded. 0.84 with the default jump is about 0.76 blocks: slabs yes, full blocks no.")
+                .translation("rift.config.movement.overload_jump")
+                .defineInRange("overloadJumpMult", 0.84, 0.0, 1.0);
+        SAFE_FALL_DISTANCE = BUILDER
+                .comment("Blocks you can fall without damage (vanilla 3). Fall damage itself is multiplied by the difficulty profile.")
+                .translation("rift.config.movement.safe_fall")
+                .defineInRange("safeFallDistance", 2.5, 0.0, 10.0);
+        LOAD_FALL_DAMAGE_EXTRA = BUILDER
+                .comment("Extra fall damage from your load: x (1 + this x load above the comfortable level).")
+                .translation("rift.config.movement.load_fall")
+                .defineInRange("loadFallDamageExtra", 0.5, 0.0, 5.0);
+        DISABLE_AUTO_JUMP = BUILDER
+                .comment("Switch off vanilla auto-jump for everyone on this server (the client option is ignored while playing here).")
+                .translation("rift.config.movement.no_auto_jump")
+                .define("disableAutoJump", true);
+        CARRY_BASE_KG = BUILDER
+                .comment("Max carry weight (kg) at Strength level 0.")
+                .translation("rift.config.movement.carry_base")
+                .defineInRange("carryBaseKg", 30.0, 1.0, 1000.0);
+        CARRY_MAX_STRENGTH_KG = BUILDER
+                .comment("Max carry weight (kg) at Strength level 10. Levels in between are linear.")
+                .translation("rift.config.movement.carry_max")
+                .defineInRange("carryMaxStrengthKg", 60.0, 1.0, 1000.0);
+        DEFAULT_ITEM_KG = BUILDER
+                .comment("Weight (kg) of one item that has no entry in data/*/data_maps/item/weight.json.")
+                .translation("rift.config.movement.default_item")
+                .defineInRange("defaultItemKg", 0.1, 0.0, 100.0);
+        DEFAULT_BLOCK_KG = BUILDER
+                .comment("Weight (kg) of one placeable block item that has no entry in the weight data map.")
+                .translation("rift.config.movement.default_block")
+                .defineInRange("defaultBlockKg", 0.4, 0.0, 100.0);
+        LOAD_COMFORT = BUILDER
+                .comment("Load (fraction of max carry weight) you carry without any penalty.")
+                .translation("rift.config.movement.comfort")
+                .defineInRange("loadComfort", 0.5, 0.0, 1.0);
+        LOAD_HEAVY_SLOWDOWN = BUILDER
+                .comment("Speed lost when the load reaches max carry weight (0.15 = 15% slower), growing from the comfortable level.")
+                .translation("rift.config.movement.heavy_slowdown")
+                .defineInRange("heavySlowdown", 0.15, 0.0, 0.9);
+        OVERLOAD_SLOWDOWN = BUILDER
+                .comment("Speed lost as soon as you are overloaded (above max carry weight). No sprinting while overloaded.")
+                .translation("rift.config.movement.overload_slowdown")
+                .defineInRange("overloadSlowdown", 0.35, 0.0, 0.95);
+        OVERLOAD_MAX_SLOWDOWN = BUILDER
+                .comment("Speed lost at the overload limit and above.")
+                .translation("rift.config.movement.overload_max")
+                .defineInRange("overloadMaxSlowdown", 0.8, 0.0, 0.95);
+        OVERLOAD_LIMIT = BUILDER
+                .comment("Load (x max carry weight) at which the overload slowdown is at its maximum.")
+                .translation("rift.config.movement.overload_limit")
+                .defineInRange("overloadLimit", 1.5, 1.01, 5.0);
+        HEAVY_THIRST_MULT = BUILDER
+                .comment("Thirst drops this many times faster while your load is above the comfortable level.")
+                .translation("rift.config.movement.heavy_thirst")
+                .defineInRange("heavyThirstMult", 1.5, 1.0, 10.0);
+        LEAN_ENABLED = BUILDER
+                .comment("Allow leaning left and right around corners.")
+                .translation("rift.config.movement.lean")
+                .define("lean", true);
+        LEAN_DISTANCE = BUILDER
+                .comment("How far (blocks) your head moves sideways at full lean. Walls stop it earlier.")
+                .translation("rift.config.movement.lean_distance")
+                .defineInRange("leanDistance", 0.55, 0.0, 1.0);
+        LEAN_ANGLE = BUILDER
+                .comment("Camera tilt (degrees) at full lean.")
+                .translation("rift.config.movement.lean_angle")
+                .defineInRange("leanAngle", 12.0, 0.0, 30.0);
+        LEAN_TICKS = BUILDER
+                .comment("Ticks to go from upright to full lean.")
+                .translation("rift.config.movement.lean_ticks")
+                .defineInRange("leanTicks", 5, 1, 40);
+        LEAN_SLOWDOWN = BUILDER
+                .comment("Speed lost while leaning. You can't sprint while leaning.")
+                .translation("rift.config.movement.lean_slowdown")
+                .defineInRange("leanSlowdown", 0.3, 0.0, 0.95);
+        FOOTSTEPS_ENABLED = BUILDER
+                .comment("Players make Rift footstep sounds per surface (data/*/data_maps/block/footstep_surface.json) instead of vanilla steps.")
+                .translation("rift.config.movement.footsteps")
+                .define("footsteps", true);
+        FOOTSTEP_VOLUME = BUILDER
+                .comment("Volume of Rift footsteps when walking.")
+                .translation("rift.config.movement.footstep_volume")
+                .defineInRange("footstepVolume", 0.3, 0.0, 2.0);
+        FOOTSTEP_CROUCH = BUILDER
+                .comment("Footstep volume multiplier while crouching.")
+                .translation("rift.config.movement.footstep_crouch")
+                .defineInRange("footstepCrouchMult", 0.3, 0.0, 2.0);
+        FOOTSTEP_SPRINT = BUILDER
+                .comment("Footstep volume multiplier while sprinting.")
+                .translation("rift.config.movement.footstep_sprint")
+                .defineInRange("footstepSprintMult", 1.6, 0.0, 4.0);
+        FOOTSTEP_LOAD_NOISE = BUILDER
+                .comment("Heavier loads are louder: volume x (1 + this x load).")
+                .translation("rift.config.movement.footstep_load")
+                .defineInRange("footstepLoadNoise", 0.5, 0.0, 4.0);
+        BUILDER.pop();
+
         BUILDER.push("hud");
         HUD_ENABLED = BUILDER
                 .comment("Use the Rift HUD instead of vanilla hearts, hunger, armor and hotbar. Read on the client.")
@@ -271,6 +422,10 @@ public final class RiftConfig {
                 .comment("Show the Rift difficulty button in the pause menu.")
                 .translation("rift.config.client.pause_button")
                 .define("pauseMenuDifficultyButton", true);
+        HEAD_BOB = BUILDER
+                .comment("Strength of the Rift head bob while walking (0 = off, 1 = normal, 2 = strong). Works on top of vanilla view bobbing.")
+                .translation("rift.config.client.head_bob")
+                .defineInRange("headBob", 1.0, 0.0, 2.0);
         BUILDER.pop();
     }
 

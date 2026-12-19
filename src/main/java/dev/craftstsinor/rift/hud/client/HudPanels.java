@@ -3,6 +3,8 @@ package dev.craftstsinor.rift.hud.client;
 import dev.craftstsinor.rift.config.RiftConfig;
 import dev.craftstsinor.rift.core.Rift;
 import dev.craftstsinor.rift.lang.client.RtlLayout;
+import dev.craftstsinor.rift.movement.MovementData;
+import dev.craftstsinor.rift.movement.MovementService;
 import dev.craftstsinor.rift.survival.SurvivalData;
 import java.util.ArrayList;
 import java.util.List;
@@ -138,9 +140,7 @@ final class HudPanels {
                 bar(g, font, "armor", y, barW, Math.min(1f, armor / 20f), ARMOR, numbers ? armor : -1);
                 y -= ROW;
             }
-            if (meters) {
-                statusIcons(g, player, d, y - 2);
-            }
+            statusIcons(g, player, d, meters, y - 2);
         }
         attackIndicator(g, player);
         heldItem(g, player, w, h);
@@ -223,9 +223,35 @@ final class HudPanels {
     private record Status(String icon, int color, int count) {
     }
 
-    private static void statusIcons(GuiGraphicsExtractor g, LocalPlayer player, SurvivalData d, int bottomY) {
+    private static void statusIcons(GuiGraphicsExtractor g, LocalPlayer player, SurvivalData d, boolean meters, int bottomY) {
         List<Status> list = new ArrayList<>();
         boolean blinkOn = (player.tickCount / 8) % 2 == 0;
+        if (meters) {
+            survivalStatus(list, d);
+        }
+        // Carry weight: amber while heavy, red while overloaded.
+        MovementData m = MovementService.get(player);
+        if (m.has(MovementData.FLAG_OVERLOADED)) {
+            list.add(new Status("overloaded", CRITICAL, 0));
+        } else if (m.has(MovementData.FLAG_HEAVY)) {
+            list.add(new Status("overloaded", WARN, 0));
+        }
+        int w = g.guiWidth();
+        int step = ICON + 4;
+        for (int i = 0; i < list.size(); i++) {
+            Status s = list.get(i);
+            int x = RtlLayout.x(0, w, MARGIN + i * step, ICON);
+            int y = bottomY - ICON;
+            int color = s.color() == CRITICAL && !blinkOn ? 0xFF7A3028 : s.color();
+            g.fill(x - 1, y - 1, x + ICON + 1, y + ICON + 1, BG);
+            g.blitSprite(GuiPipeline.TEXTURED, sprite(s.icon()), x, y, ICON, ICON, color);
+            for (int c = 0; c < s.count(); c++) {
+                g.fill(x + c * 3, y + ICON + 2, x + c * 3 + 2, y + ICON + 3, s.color());
+            }
+        }
+    }
+
+    private static void survivalStatus(List<Status> list, SurvivalData d) {
         if (d.bleeding() > 0) {
             list.add(new Status("bleeding", CRITICAL, d.bleeding()));
         }
@@ -255,19 +281,6 @@ final class HudPanels {
             list.add(new Status("fatigue", DANGER, 0));
         } else if (d.fatigue() >= 50) {
             list.add(new Status("fatigue", WARN, 0));
-        }
-        int w = g.guiWidth();
-        int step = ICON + 4;
-        for (int i = 0; i < list.size(); i++) {
-            Status s = list.get(i);
-            int x = RtlLayout.x(0, w, MARGIN + i * step, ICON);
-            int y = bottomY - ICON;
-            int color = s.color() == CRITICAL && !blinkOn ? 0xFF7A3028 : s.color();
-            g.fill(x - 1, y - 1, x + ICON + 1, y + ICON + 1, BG);
-            g.blitSprite(GuiPipeline.TEXTURED, sprite(s.icon()), x, y, ICON, ICON, color);
-            for (int c = 0; c < s.count(); c++) {
-                g.fill(x + c * 3, y + ICON + 2, x + c * 3 + 2, y + ICON + 3, s.color());
-            }
         }
     }
 
