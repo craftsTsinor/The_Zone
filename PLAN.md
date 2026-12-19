@@ -18,8 +18,9 @@ Done: steps 1a, 1b, 2 and 3 (built, GameTests green). Step 4a starts only when M
 | Java | **25** (Gradle toolchain) | Required since MC 26.1 |
 | Gradle | wrapper, newest version MDG 2.0.151 supports (confirmed at setup) | |
 | Iris (shaders) | Iris `1.12.3+26.4` exists for **Fabric only**; no NeoForge 26.4 build yet | See risk R2 |
+| Lunar Client | Must run the mod (Maxim, 2026-12-19). Lunar has supported Minecraft 26.4 since 2026-12-12 and has launched NeoForge since January 2025, but it may not let players pick the exact NeoForge build | See section 6.7 and risk R16 |
 
-**Decision (2026-12-18): stay on MC 26.4.0 with NeoForge 26.4.0.34-beta** (newest 26.4.0.x build), not MC 26.4.1. Exact versions are pinned in `gradle.properties` and recorded in README.md and in the install guides (section 6.5). A NeoForge or Minecraft bump happens only in its own maintenance step (section 3), never inside a feature step.
+**Decision (2026-12-18): stay on MC 26.4.0 with NeoForge 26.4.0.34-beta** (newest 26.4.0.x build), not MC 26.4.1. The Lunar step (section 6.7) may replace this with the versions Lunar Client offers. Exact versions are pinned in `gradle.properties` and recorded in README.md and in the install guides (section 6.5). A NeoForge or Minecraft bump happens only in its own maintenance step (section 3), never inside a feature step.
 
 ## 2. Architecture
 
@@ -156,12 +157,14 @@ The 15 phases of the spec, in the spec's order. Phase 1 was split into 1a/1b, an
 
 **Maintenance steps** (no feature work) can be inserted between any two steps when needed: a NeoForge or Minecraft bump, a play-test fix step (2.7), or an install-guide update. They get the next patch version (for example 0.4.1).
 
+**Lunar step** (maintenance, before step 4a): find out which Minecraft and NeoForge versions Lunar Client offers, move the mod to them if they differ from ours, and play-test in Lunar (section 6.7).
+
 ## 4. Risks and how I'll handle them
 
 | # | Risk | Mitigation |
 |---|---|---|
 | R1 | **NeoForge 26.4 is beta and the renderer just moved to Vulkan.** Render APIs may break between builds. | Pin exact versions; keep backend-sensitive code in `render`; log every API fix in CHANGELOG.md; bump NeoForge only in a maintenance step. |
-| R2 | **No Iris build for NeoForge 26.4 was found (checked 2026-12-18),** and Iris works only on the OpenGL backend. | Write HUD/overlays and post effects so they don't depend on the world shader. Shader compatibility stays **unverified** until a NeoForge 26.4 Iris build ships; each step's report says so. Every maintenance step re-checks, and the first one after Iris ships adds a play-test with it. |
+| R2 | **No Iris build for NeoForge 26.4 was found (checked 2026-12-18),** and Iris works only on the OpenGL backend. | Write HUD/overlays and post effects so they don't depend on the world shader. Shader compatibility stays **unverified** until a NeoForge 26.4 Iris build ships; each step's report says so. Lunar's own shader support is Fabric-based, so for Lunar players a NeoForge Iris build would go into Lunar's mods folder and be tested there. Every maintenance step re-checks, and the first one after Iris ships adds a play-test with it. |
 | R3 | **Build environment.** The cloud environment needs Java 25 and the NeoForge and Mojang hosts. Step 3 was first left unbuilt because the Java 25 download was blocked. | Use the cloud environment that installs Java 25 in its setup script. A feature step never stacks on an unbuilt or red step; docs-only PRs may, as drafts, and are rebased if the step below changes. |
 | R4 | **No GPU here.** The build, GameTests and a dedicated server run here, but nobody here can look at the client (HUD, shaders, Vulkan vs OpenGL). | Everything visible is checked by Maxim's play-tests, which section 3 lists step by step. Rendering code stays small and is covered by GameTests where possible. |
 | R5 | **Truly dark nights and a real flashlight cone.** Minecraft has no dynamic lights, and making nights and underground areas truly dark means changing the Rift dimension's ambient light and lightmap, which differs between Vulkan and OpenGL. | Step 4b starts with a time-boxed spike (about one day) that tries the dimension's ambient light and lightmap settings, plus a depth-buffer post-effect cone, on both backends. If the cone can't light the world convincingly, the fallback is a brightness boost in a cone overlay, and Maxim decides in the step 4b play-test. With shader packs on, a simpler overlay is used. |
@@ -175,16 +178,19 @@ The 15 phases of the spec, in the spec's order. Phase 1 was split into 1a/1b, an
 | R13 | **Other mods.** Mods that change the HUD, movement or camera can clash with ours. | Each system can be turned off in `rift.toml`. Step 15a tests with a few popular NeoForge mods (for example a minimap, JEI and a performance mod) and lists known clashes in the README. |
 | R14 | **Stacked-PR tooling.** `gh stack` is a `gh` extension that the build environment may not be able to install. | If it can't be installed, the same stack is built with plain `gh api` calls: each PR's base is the branch below it, merges are bottom-up with "rebase", and the next PR is retargeted. Same linear history either way. |
 | R15 | **Player animations.** No third-party animation library, but the spec needs player-body animations: reloads, plate insertion, each workout station, kneeling and begging in cutscenes. | Use vanilla `HumanoidModel` pose hooks and first-person item transforms. Spike in step 5 (first-person reload) and in step 8c (third-person station poses). Fallback: simpler poses held for the action's duration, told to Maxim in the play-test. |
+| R16 | **Lunar Client.** Lunar runs NeoForge through "Vanilla Launching": a plain modded game started from Lunar's launcher. Lunar chooses the NeoForge build (we don't know yet whether it's for 26.4.0 or 26.4.1, or whether it offers beta builds at all) and may change it without warning. Lunar's own features and bundled mods (zoom, freelook, FPS boosts, shaders, cosmetics) are Fabric-based and are probably not there at all in a NeoForge game. | Section 6.7: the Lunar step finds out what Lunar really offers and what's missing, the mod accepts as wide a NeoForge version range as its APIs allow, every play-test runs in Lunar, and a normal NeoForge install stays as the fallback. A Lunar update that breaks the mod triggers a maintenance step. |
 
 ## 5. Decisions and open questions
 
-1. **Version:** decided, MC 26.4.0 + NeoForge 26.4.0.34-beta.
+1. **Version:** decided, MC 26.4.0 + NeoForge 26.4.0.34-beta (may be replaced by decision 8).
 2. **Casings and links:** decided, client-side physics objects. They fall, bounce, make a sound and disappear after the configured time (default 5 minutes, with a per-area cap). Each player's game simulates its own; the server only reports that a shot happened.
 3. **Java package / group:** decided, `dev.craftstsinor.rift`.
 4. **Phase 1 split:** decided, 1a and 1b, one PR each.
 5. **Plan revision 2026-12-19:** decided by Maxim. Phases 4, 7, 8, 12 and 15 split into smaller steps; deferred hooks; reserved structure slots; play-test list; stacked PRs with linear history.
 6. **Lean keys:** open. The spec says Q/E, but Q and E are already Minecraft's drop and inventory keys, so step 2 uses Z (left) and C (right). Any key can be rebound in Controls. Waiting for Maxim's answer.
 7. **Size of the Rift:** default about 4096 × 4096 blocks inside the fence (section 2.5). Maxim can ask for bigger or smaller before step 4a.
+8. **Lunar Client:** decided, Maxim and his friends play through Lunar Client, so Lunar is the main way to play (section 6.7). This replaces decision 1 if Lunar can't run 26.4.0 + NeoForge 26.4.0.34-beta.
+9. **Lunar's own features with the mod:** open. The plan supports starting the mod from Lunar. Lunar's cosmetics and built-in mods with it would need a Fabric version of the whole mod. Waiting for Maxim's answer.
 
 ## 6. Process
 
@@ -211,11 +217,26 @@ Every play-test request has instructions in **English, Hebrew and Russian**, in 
 - **start a new world** (or "your old world is fine");
 - what to do, step by step, with the keys to press;
 - for steps that change how things are drawn: repeat the check with the OpenGL backend, with the steps to switch;
+- the play-test is done in **Lunar Client** (section 6.7), including how to switch to OpenGL inside Lunar; a normal NeoForge install is used only if Lunar can't start the game;
 - what you should see or hear, and what counts as a problem;
 - how to report a problem (what to write back).
 
 ### 6.5 Install guide
-`docs/INSTALL.md` (English), `docs/INSTALL.he.md` (right-to-left) and `docs/INSTALL.ru.md`, linked from the top of README.md, written for a non-developer: installing Java 25, the Minecraft launcher with **26.4.0** (not 26.4.1), the NeoForge installer for 26.4.0.34-beta, the mods folder, where to download the jar, switching between Vulkan and OpenGL, and how to remove an old jar. They are written before the play-test of steps 1b–3 is requested (as a maintenance step), copied to the project files next to the jars (`rift/INSTALL.*.md`), linked from every play-test message, and updated in any step that changes versions. The Hebrew file is wrapped in `<div dir="rtl">` so it reads right-to-left on GitHub.
+`docs/INSTALL.md` (English), `docs/INSTALL.he.md` (right-to-left) and `docs/INSTALL.ru.md`, linked from the top of README.md, written for a non-developer. **Lunar Client comes first** (section 6.7): the NeoForge profile for the right Minecraft version, where its mods folder is (the version's Settings), adding and removing the jar, and switching between Vulkan and OpenGL. Then the fallback: a normal install with Java 25, the Minecraft launcher with the pinned Minecraft version, the NeoForge installer for the pinned build and the mods folder. Last: how to run a server for friends with the same NeoForge build, and that friends not on Lunar must install exactly the pinned build. The guides are copied to the project files next to the jars (`rift/INSTALL.*.md`), linked from every play-test message, and updated in the Lunar step and in any step that changes versions. The Hebrew file is wrapped in `<div dir="rtl">` so it reads right-to-left on GitHub.
 
 ### 6.6 Builds for play-testing
 Each finished step's jar is copied to the project files (`rift/builds/rift-step-<step>.jar`) and, where the environment allows it, also published as a GitHub pre-release download linked from the PR, so there is one obvious place to get it.
+
+### 6.7 Lunar Client
+Maxim and his friends play through Lunar Client, so the mod must work there.
+- **What "supported" means:** the mod runs when started from Lunar's launcher in a NeoForge profile, in single player and on a server that Lunar players join. Lunar starts NeoForge games through "Vanilla Launching", a plain modded game, so Lunar's own features and bundled mods (zoom, freelook, FPS boosts, its shaders, cosmetics) are probably **not available** in that game at all. Having them together with this mod would need a separate Fabric version of the whole mod, which is not planned unless Maxim asks for it (decision 9).
+- **The Lunar step** (section 3, a maintenance step before step 4a):
+  1. Maxim gets instructions in English, Hebrew and Russian to create a NeoForge profile in Lunar on his PC and report which Minecraft and NeoForge versions it uses: where Lunar shows them, or, if it doesn't, from the F3 screen or the game's log file.
+  2. If they differ from what the mod is pinned to, the mod moves to Lunar's versions: pin them in `gradle.properties`, rebuild, rerun all GameTests and fix any API breaks (CHANGELOG.md). From then on the pinned versions follow Lunar's.
+  3. The mod's accepted version range in `neoforge.mods.toml` is widened as far as the APIs allow (for example every 26.4.0.x build), so a small Lunar update doesn't need a new jar.
+  4. It records what Lunar features do and don't work in a NeoForge game, in the README.
+  5. It updates the install guides (6.5) and ends with a play-test in Lunar.
+- **Play-tests already waiting** (steps 1b, 2 and 3): they are done now, in Lunar if Lunar can start our current versions, otherwise with the normal NeoForge install. They are not repeated after the Lunar step unless the versions change; then the Lunar step's own play-test covers them.
+- **Later Lunar updates:** if Lunar changes its NeoForge build and the mod stops loading, a maintenance step follows it before the next feature step.
+- **Servers:** a dedicated server for friends runs the same NeoForge build as Lunar. Friends who don't use Lunar install exactly that build (install guide).
+- **Testing:** every play-test is done in Lunar. A problem found only in Lunar is a bug, fixed in a play-test fix step. Step 15c play-tests a server with several Lunar players before 1.0.
