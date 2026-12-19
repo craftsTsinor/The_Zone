@@ -36,6 +36,8 @@ Rules for every step. Read PLAN.md (sections 2, 3 for your step, and 6) before s
 3. A fresh (cold) agent reviews the diff and the PR body (checklist and the three-language play-test
    instructions) against docs/SPEC.md; fix what it confirms.
 4. Commit with a clear message and open the step's PR on the stack (PLAN.md 6.2): no merge commits, ever.
+   Once the PR has its number N, end every commit subject in it with ` (#N)` (PLAN.md 6.2), so each commit on
+   `main` links to its PR.
 5. The PR body has the acceptance checklist (every SPEC bullet of the step plus its rows from PLAN.md 2.6) and
    says "Play-test: required" or "not required" as PLAN.md section 3 marks it. If required, it has play-test
    instructions in English, Hebrew and Russian (PLAN.md 6.4), starting with whether a new world is needed.

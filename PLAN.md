@@ -4,7 +4,7 @@ A gritty survival mod for Minecraft Java Edition, inspired by the "exclusion zon
 Mod id: `rift`. Everything (names, lore, models, textures, sounds, dialog) is original.
 
 Status: **approved 2026-12-18; revised 2026-12-19** after the first cold review of this plan (changes approved by Maxim).
-Done: steps 1a, 1b, 2 (built and tested). Step 3 is written but not yet built; no feature step is stacked on it until it builds green (docs-only PRs may sit above it as drafts). Step 4 starts only when Maxim says so.
+Done: steps 1a, 1b, 2 and 3 (built, GameTests green). Step 4a starts only when Maxim says so.
 
 ---
 
@@ -162,7 +162,7 @@ The 15 phases of the spec, in the spec's order. Phase 1 was split into 1a/1b, an
 |---|---|---|
 | R1 | **NeoForge 26.4 is beta and the renderer just moved to Vulkan.** Render APIs may break between builds. | Pin exact versions; keep backend-sensitive code in `render`; log every API fix in CHANGELOG.md; bump NeoForge only in a maintenance step. |
 | R2 | **No Iris build for NeoForge 26.4 was found (checked 2026-12-18),** and Iris works only on the OpenGL backend. | Write HUD/overlays and post effects so they don't depend on the world shader. Shader compatibility stays **unverified** until a NeoForge 26.4 Iris build ships; each step's report says so. Every maintenance step re-checks, and the first one after Iris ships adds a play-test with it. |
-| R3 | **Build environment.** The cloud environment needs Java 25 and the NeoForge and Mojang hosts. Step 3 could not be built because the Java 25 download was blocked. | Use the cloud environment that installs Java 25 in its setup script. A feature step never stacks on an unbuilt or red step; docs-only PRs may, as drafts, and are rebased if the step below changes. |
+| R3 | **Build environment.** The cloud environment needs Java 25 and the NeoForge and Mojang hosts. Step 3 was first left unbuilt because the Java 25 download was blocked. | Use the cloud environment that installs Java 25 in its setup script. A feature step never stacks on an unbuilt or red step; docs-only PRs may, as drafts, and are rebased if the step below changes. |
 | R4 | **No GPU here.** The build, GameTests and a dedicated server run here, but nobody here can look at the client (HUD, shaders, Vulkan vs OpenGL). | Everything visible is checked by Maxim's play-tests, which section 3 lists step by step. Rendering code stays small and is covered by GameTests where possible. |
 | R5 | **Truly dark nights and a real flashlight cone.** Minecraft has no dynamic lights, and making nights and underground areas truly dark means changing the Rift dimension's ambient light and lightmap, which differs between Vulkan and OpenGL. | Step 4b starts with a time-boxed spike (about one day) that tries the dimension's ambient light and lightmap settings, plus a depth-buffer post-effect cone, on both backends. If the cone can't light the world convincingly, the fallback is a brightness boost in a cone overlay, and Maxim decides in the step 4b play-test. With shader packs on, a simpler overlay is used. |
 | R6 | **Casing and belt-link volume.** An LMG fires two objects per shot; server entities for each would hurt multiplayer performance. | Decided: client-side physics objects that fall, bounce, make a sound and then disappear (see section 5). |
@@ -196,6 +196,7 @@ The 15 phases of the spec, in the spec's order. Phase 1 was split into 1a/1b, an
 ### 6.2 Stacked PRs, linear history
 - The repository keeps a **linear history: no merge commits.** Steps are a stack of PRs made with `gh stack` (fallback in R14): each step's branch starts from the step below it, and each PR's base is the branch below it, so each PR shows only its own step.
 - Merging is bottom-up with **rebase** only (squash would break the restacking of the PRs above), with `gh stack merge` or `gh stack sync` restacking the rest onto the updated `main`.
+- **Every commit on `main` names its PR** in GitHub's `#N` format (Maxim, 2026-12-19). Rebase merges keep commit messages as they are, so once a PR has its number, every commit in it gets ` (#N)` at the end of its subject line (reworded on the PR's own branch, then pushed with `--force-with-lease` and the PRs above restacked) before it is merged. Check the subjects just before merging.
 - **Who merges:** Claude merges a PR once it is green and either needs no play-test, or Maxim has said its play-test passed. Maxim does not review code and does not merge.
 - A PR can only merge after every PR below it. A PR waiting for a play-test holds the ones above it; work continues on top meanwhile.
 
