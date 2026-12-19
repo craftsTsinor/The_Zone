@@ -1,6 +1,6 @@
 # Working on Rift
 
-Rules for every phase. Read PLAN.md (sections 2 and your phase) before starting.
+Rules for every step. Read PLAN.md (sections 2, 3 for your step, and 6) before starting.
 
 ## Code layout
 - Package per system under `dev.craftstsinor.rift.<system>` (see PLAN.md 2.2). Client-only code goes in a
@@ -28,12 +28,21 @@ Rules for every phase. Read PLAN.md (sections 2 and your phase) before starting.
 - Write natural text in each language; keep names consistent with existing keys.
 - All names, lore and art are original. Nothing from the STALKER games.
 
-## Finishing a phase
-1. `./gradlew build` and `./gradlew runGameTestServer` pass. Add GameTests for new logic.
+## Finishing a step
+1. `./gradlew build` and `./gradlew runGameTestServer` pass. Add GameTests for new logic. From step 4a on, a
+   dedicated server also boots and stops cleanly (`runServer` with a time limit).
 2. Update README.md (your system's section) and add a CHANGELOG.md entry at the top, including any NeoForge
-   API change you had to work around.
-3. A fresh (cold) agent reviews the diff; fix what it confirms.
-4. Commit with a clear message, push, and give in-game test steps.
+   API change you had to work around. Set `mod_version` to the step's version in PLAN.md section 3.
+3. A fresh (cold) agent reviews the diff and the PR body (checklist and the three-language play-test
+   instructions) against docs/SPEC.md; fix what it confirms.
+4. Commit with a clear message and open the step's PR on the stack (PLAN.md 6.2): no merge commits, ever.
+   Once the PR has its number N, end every commit subject in it with ` (#N)` (PLAN.md 6.2), so each commit on
+   `main` links to its PR.
+5. The PR body has the acceptance checklist (every SPEC bullet of the step plus its rows from PLAN.md 2.6) and
+   says "Play-test: required" or "not required" as PLAN.md section 3 marks it. If required, it has play-test
+   instructions in English, Hebrew and Russian (PLAN.md 6.4), starting with whether a new world is needed.
+6. If the step changes a stored format, bump that data's `data_version` (PLAN.md 2.5).
+7. If the step needs a system built later, ship the hook from PLAN.md 2.6, never drop the feature silently.
 
 ## 26.4 API notes
 - Screens: `extractRenderState(GuiGraphicsExtractor)`, open with `Minecraft.getInstance().gui.setScreen(...)`.

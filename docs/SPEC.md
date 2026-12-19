@@ -204,3 +204,4 @@ Print a table of measured vs target rates and adjust the profiles until they mat
 - Java package `dev.craftstsinor.rift`.
 - Phase 1 is split into 1a (done) and 1b (HUD and meters).
 - Every deliverable (code or plan) is reviewed by a fresh cold agent before hand-over.
+- Plan revised 2026-12-19 (PLAN.md section 5, item 5): phases 4, 7, 8, 12 and 15 are split into smaller steps, PRs are stacked with linear history, and play-tests come with instructions in three languages.
