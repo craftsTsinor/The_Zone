@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.4.1: rename to The_Zone (2026-12-19)
+
+Maintenance step (PLAN.md 3): the mod is renamed from Rift to The_Zone, at Maxim's request. No gameplay change.
+
+### Changed
+- Mod name `The_Zone` (was `Rift`), mod id `the_zone` (was `rift`), Java package `dev.craftstsinor.thezone`
+  (was `dev.craftstsinor.rift`). Jars are now `the_zone-<version>.jar`.
+- Every id moves to the `the_zone:` namespace (items, blocks, damage types, data maps, attachments, payloads,
+  sounds), resources move to `assets/the_zone` and `data/the_zone`, translation keys start with `the_zone.`, the
+  config file is `config/the_zone.toml` and the mixin config `the_zone.mixins.json`.
+- In the game the place is now "the Zone" (Russian "Зона", Hebrew "האזור"), and the fourth difficulty is
+  Zone Walker (`zone_walker`, was `rift_walker`). The consumable data folder is `zone_consumable`.
+- Classes: `Rift` -> `TheZone`, every `Rift*` class -> `Zone*` (for example `ZoneConfig`, `ZoneHud`).
+- The operator command is `/zone survival ...` (was `/rift survival ...`).
+- Install guides use the launcher profile and game folder `The_Zone` (`C:\The_Zone`).
+
+### Upgrade note
+- Worlds and configs made with Rift jars don't carry over: the mod's items, blocks and saved player data use the
+  old `rift:` ids, so they are dropped when such a world is opened with this version. Start a new world, and make
+  a fresh `The_Zone` profile (or rename `C:\Rift` to `C:\The_Zone` and point the profile at it). Delete every
+  `rift-*.jar` from the mods folder: Rift and The_Zone have different ids, so both would load. Custom key bindings
+  reset (they were saved as `key.rift.*`).
+- Entries below this one keep the old names, as they were when written.
+
 ## 0.4.0: phase 3, anomalies and artifacts (2026-12-18)
 
 Built on the same pinned versions as 0.1.0 (Minecraft 26.4, NeoForge 26.4.0.34-beta, ModDevGradle 2.0.151, Java 25).

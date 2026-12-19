@@ -1,0 +1,185 @@
+{
+  "hud.heartbeat": {
+    "subtitle": "the_zone.subtitle.heartbeat",
+    "sounds": [
+      "the_zone:hud/heartbeat"
+    ]
+  },
+  "footstep.dirt": {
+    "subtitle": "the_zone.subtitle.footsteps",
+    "sounds": [
+      "the_zone:footstep/dirt1",
+      "the_zone:footstep/dirt2",
+      "the_zone:footstep/dirt3",
+      "the_zone:footstep/dirt4"
+    ]
+  },
+  "footstep.grass": {
+    "subtitle": "the_zone.subtitle.footsteps",
+    "sounds": [
+      "the_zone:footstep/grass1",
+      "the_zone:footstep/grass2",
+      "the_zone:footstep/grass3",
+      "the_zone:footstep/grass4"
+    ]
+  },
+  "footstep.gravel": {
+    "subtitle": "the_zone.subtitle.footsteps",
+    "sounds": [
+      "the_zone:footstep/gravel1",
+      "the_zone:footstep/gravel2",
+      "the_zone:footstep/gravel3",
+      "the_zone:footstep/gravel4"
+    ]
+  },
+  "footstep.stone": {
+    "subtitle": "the_zone.subtitle.footsteps",
+    "sounds": [
+      "the_zone:footstep/stone1",
+      "the_zone:footstep/stone2",
+      "the_zone:footstep/stone3",
+      "the_zone:footstep/stone4"
+    ]
+  },
+  "footstep.wood": {
+    "subtitle": "the_zone.subtitle.footsteps",
+    "sounds": [
+      "the_zone:footstep/wood1",
+      "the_zone:footstep/wood2",
+      "the_zone:footstep/wood3",
+      "the_zone:footstep/wood4"
+    ]
+  },
+  "footstep.metal": {
+    "subtitle": "the_zone.subtitle.footsteps",
+    "sounds": [
+      "the_zone:footstep/metal1",
+      "the_zone:footstep/metal2",
+      "the_zone:footstep/metal3",
+      "the_zone:footstep/metal4"
+    ]
+  },
+  "footstep.sand": {
+    "subtitle": "the_zone.subtitle.footsteps",
+    "sounds": [
+      "the_zone:footstep/sand1",
+      "the_zone:footstep/sand2",
+      "the_zone:footstep/sand3",
+      "the_zone:footstep/sand4"
+    ]
+  },
+  "footstep.snow": {
+    "subtitle": "the_zone.subtitle.footsteps",
+    "sounds": [
+      "the_zone:footstep/snow1",
+      "the_zone:footstep/snow2",
+      "the_zone:footstep/snow3",
+      "the_zone:footstep/snow4"
+    ]
+  },
+  "footstep.mud": {
+    "subtitle": "the_zone.subtitle.footsteps",
+    "sounds": [
+      "the_zone:footstep/mud1",
+      "the_zone:footstep/mud2",
+      "the_zone:footstep/mud3",
+      "the_zone:footstep/mud4"
+    ]
+  },
+  "anomaly.gravity.hum": {
+    "subtitle": "the_zone.subtitle.anomaly_hum",
+    "sounds": [
+      {
+        "name": "the_zone:anomaly/gravity_hum",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "anomaly.gravity.charge": {
+    "subtitle": "the_zone.subtitle.anomaly_charge",
+    "sounds": [
+      "the_zone:anomaly/gravity_charge"
+    ]
+  },
+  "anomaly.gravity.discharge": {
+    "subtitle": "the_zone.subtitle.anomaly_discharge.gravity",
+    "sounds": [
+      "the_zone:anomaly/gravity_discharge"
+    ]
+  },
+  "anomaly.fire.hum": {
+    "subtitle": "the_zone.subtitle.anomaly_hum",
+    "sounds": [
+      {
+        "name": "the_zone:anomaly/fire_hum",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "anomaly.fire.charge": {
+    "subtitle": "the_zone.subtitle.anomaly_charge",
+    "sounds": [
+      "the_zone:anomaly/fire_charge"
+    ]
+  },
+  "anomaly.fire.discharge": {
+    "subtitle": "the_zone.subtitle.anomaly_discharge.fire",
+    "sounds": [
+      "the_zone:anomaly/fire_discharge"
+    ]
+  },
+  "anomaly.electric.hum": {
+    "subtitle": "the_zone.subtitle.anomaly_hum",
+    "sounds": [
+      {
+        "name": "the_zone:anomaly/electric_hum",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "anomaly.electric.charge": {
+    "subtitle": "the_zone.subtitle.anomaly_charge",
+    "sounds": [
+      "the_zone:anomaly/electric_charge"
+    ]
+  },
+  "anomaly.electric.discharge": {
+    "subtitle": "the_zone.subtitle.anomaly_discharge.electric",
+    "sounds": [
+      "the_zone:anomaly/electric_discharge"
+    ]
+  },
+  "anomaly.acid.hum": {
+    "subtitle": "the_zone.subtitle.anomaly_hum",
+    "sounds": [
+      {
+        "name": "the_zone:anomaly/acid_hum",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "anomaly.acid.charge": {
+    "subtitle": "the_zone.subtitle.anomaly_charge",
+    "sounds": [
+      "the_zone:anomaly/acid_charge"
+    ]
+  },
+  "anomaly.acid.discharge": {
+    "subtitle": "the_zone.subtitle.anomaly_discharge.acid",
+    "sounds": [
+      "the_zone:anomaly/acid_discharge"
+    ]
+  },
+  "detector.beep": {
+    "subtitle": "the_zone.subtitle.detector_beep",
+    "sounds": [
+      "the_zone:detector/beep"
+    ]
+  },
+  "artifact.spawn": {
+    "subtitle": "the_zone.subtitle.artifact_spawn",
+    "sounds": [
+      "the_zone:artifact/spawn"
+    ]
+  }
+}

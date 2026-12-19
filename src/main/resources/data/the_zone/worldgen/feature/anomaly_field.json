@@ -1,0 +1,24 @@
+{
+  "type": "the_zone:anomaly_field",
+  "anomalies": [
+    {
+      "block": "the_zone:gravity_anomaly",
+      "weight": 3
+    },
+    {
+      "block": "the_zone:fire_anomaly",
+      "weight": 2
+    },
+    {
+      "block": "the_zone:electric_anomaly",
+      "weight": 3
+    },
+    {
+      "block": "the_zone:acid_anomaly",
+      "weight": 2
+    }
+  ],
+  "min_count": 1,
+  "max_count": 3,
+  "spread": 5
+}

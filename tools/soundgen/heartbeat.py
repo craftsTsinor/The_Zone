@@ -1,7 +1,7 @@
 """Synthesizes the low-health heartbeat (original sound, two low thumps).
 
 python3 tools/soundgen/heartbeat.py && ffmpeg -y -i /tmp/heartbeat.wav -c:a libvorbis -q:a 4 \
-    src/main/resources/assets/rift/sounds/hud/heartbeat.ogg
+    src/main/resources/assets/the_zone/sounds/hud/heartbeat.ogg
 """
 import math
 import struct

@@ -1,0 +1,99 @@
+{
+  "values": {
+    "the_zone:gravity_anomaly": {
+      "kind": "gravity",
+      "trigger_radius": 1.6,
+      "effect_radius": 3.0,
+      "idle_radius": 5.0,
+      "idle_strength": 0.025,
+      "damage": 14,
+      "windup_ticks": 12,
+      "cooldown_ticks": 100,
+      "artifacts": [
+        {
+          "item": "the_zone:lodestone_knot",
+          "weight": 3
+        },
+        {
+          "item": "the_zone:feather_husk",
+          "weight": 2
+        }
+      ],
+      "artifact_ticks": 36000,
+      "max_artifacts": 1,
+      "initial_artifact_chance": 0.35,
+      "effect_power": 0.9
+    },
+    "the_zone:fire_anomaly": {
+      "kind": "fire",
+      "trigger_radius": 1.4,
+      "effect_radius": 2.5,
+      "idle_radius": 5.0,
+      "idle_strength": 0.15,
+      "damage": 8,
+      "windup_ticks": 8,
+      "cooldown_ticks": 80,
+      "burn_seconds": 5,
+      "artifacts": [
+        {
+          "item": "the_zone:ember_heart",
+          "weight": 3
+        },
+        {
+          "item": "the_zone:cinder_glass",
+          "weight": 2
+        }
+      ],
+      "artifact_ticks": 36000,
+      "max_artifacts": 1,
+      "initial_artifact_chance": 0.35
+    },
+    "the_zone:electric_anomaly": {
+      "kind": "electric",
+      "trigger_radius": 2.0,
+      "effect_radius": 3.5,
+      "damage": 10,
+      "windup_ticks": 6,
+      "cooldown_ticks": 60,
+      "effect_seconds": 3,
+      "artifacts": [
+        {
+          "item": "the_zone:spark_coil",
+          "weight": 3
+        },
+        {
+          "item": "the_zone:quiet_cell",
+          "weight": 2
+        }
+      ],
+      "artifact_ticks": 36000,
+      "max_artifacts": 1,
+      "initial_artifact_chance": 0.35,
+      "effect_power": 3
+    },
+    "the_zone:acid_anomaly": {
+      "kind": "acid",
+      "trigger_radius": 1.5,
+      "effect_radius": 2.5,
+      "damage": 6,
+      "windup_ticks": 10,
+      "cooldown_ticks": 120,
+      "effect_seconds": 6,
+      "armor_wear": 12,
+      "artifacts": [
+        {
+          "item": "the_zone:mire_pearl",
+          "weight": 3
+        },
+        {
+          "item": "the_zone:bile_stone",
+          "weight": 2
+        }
+      ],
+      "artifact_ticks": 36000,
+      "max_artifacts": 1,
+      "initial_artifact_chance": 0.35,
+      "effect_power": 1
+    }
+  }
+}

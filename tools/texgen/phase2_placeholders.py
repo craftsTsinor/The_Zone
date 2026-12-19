@@ -6,7 +6,7 @@ Run from the repo root:  python3 tools/texgen/phase2_placeholders.py
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/rift/textures"
+ROOT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/the_zone/textures"
 W = (230, 230, 222, 255)
 
 # A kettlebell: handle on top, heavy round body. Light grey so the HUD tints it by severity.

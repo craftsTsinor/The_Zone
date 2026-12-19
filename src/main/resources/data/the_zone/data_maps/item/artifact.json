@@ -1,0 +1,90 @@
+{
+  "values": {
+    "the_zone:lodestone_knot": {
+      "carry_kg": 8,
+      "attributes": [
+        {
+          "attribute": "minecraft:movement_speed",
+          "amount": -0.05,
+          "operation": "add_multiplied_total"
+        }
+      ]
+    },
+    "the_zone:feather_husk": {
+      "attributes": [
+        {
+          "attribute": "minecraft:fall_damage_multiplier",
+          "amount": -0.5,
+          "operation": "add_multiplied_total"
+        },
+        {
+          "attribute": "minecraft:safe_fall_distance",
+          "amount": 1.5
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "amount": -4
+        }
+      ]
+    },
+    "the_zone:ember_heart": {
+      "anomaly_resist": {
+        "fire": 0.5
+      },
+      "attributes": [
+        {
+          "attribute": "minecraft:burning_time",
+          "amount": -0.5,
+          "operation": "add_multiplied_base"
+        }
+      ],
+      "per_minute": {
+        "thirst": -6
+      }
+    },
+    "the_zone:cinder_glass": {
+      "per_minute": {
+        "stamina": 40,
+        "radiation": 2
+      }
+    },
+    "the_zone:spark_coil": {
+      "attributes": [
+        {
+          "attribute": "minecraft:movement_speed",
+          "amount": 0.08,
+          "operation": "add_multiplied_total"
+        }
+      ],
+      "anomaly_resist": {
+        "electric": -0.5
+      },
+      "per_minute": {
+        "fatigue": 3
+      }
+    },
+    "the_zone:quiet_cell": {
+      "per_minute": {
+        "fatigue": -4
+      },
+      "attributes": [
+        {
+          "attribute": "minecraft:max_health",
+          "amount": -2
+        }
+      ]
+    },
+    "the_zone:mire_pearl": {
+      "per_minute": {
+        "radiation": -4,
+        "hunger": -5
+      }
+    },
+    "the_zone:bile_stone": {
+      "per_minute": {
+        "health": 2,
+        "radiation": 3
+      }
+    }
+  }
+}

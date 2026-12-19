@@ -1,12 +1,12 @@
 {
   "replace": false,
   "values": [
-    "rift:dehydration",
-    "rift:bleeding",
-    "rift:radiation",
-    "rift:anomaly_gravity",
-    "rift:anomaly_fire",
-    "rift:anomaly_electric",
-    "rift:anomaly_acid"
+    "the_zone:dehydration",
+    "the_zone:bleeding",
+    "the_zone:radiation",
+    "the_zone:anomaly_gravity",
+    "the_zone:anomaly_fire",
+    "the_zone:anomaly_electric",
+    "the_zone:anomaly_acid"
   ]
 }

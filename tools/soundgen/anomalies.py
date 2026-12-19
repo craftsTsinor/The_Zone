@@ -2,7 +2,7 @@
 
 Every sound is built from noise, filters and tones (no samples). Run from the repo root:
     python3 tools/soundgen/anomalies.py
-It needs numpy and ffmpeg (libvorbis) and writes src/main/resources/assets/rift/sounds/{anomaly,detector,artifact}/*.ogg.
+It needs numpy and ffmpeg (libvorbis) and writes src/main/resources/assets/the_zone/sounds/{anomaly,detector,artifact}/*.ogg.
 """
 import subprocess
 import wave
@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 SR = 22050
-BASE = Path(__file__).resolve().parents[2] / "src/main/resources/assets/rift/sounds"
+BASE = Path(__file__).resolve().parents[2] / "src/main/resources/assets/the_zone/sounds"
 rng = np.random.default_rng(3)
 
 
@@ -43,7 +43,7 @@ def write_ogg(samples, rel):
     path.parent.mkdir(parents=True, exist_ok=True)
     peak = np.max(np.abs(samples)) or 1.0
     data = (samples / peak * 0.85 * 32767).astype(np.int16)
-    wav = Path("/tmp") / (path.stem + "_rift.wav")
+    wav = Path("/tmp") / (path.stem + "_zone.wav")
     with wave.open(str(wav), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)

@@ -1,8 +1,8 @@
-"""Synthesizes the Rift footstep sounds: four original variants for each surface.
+"""Synthesizes the Zone footstep sounds: four original variants for each surface.
 
 Every sound is built from noise, filters and decaying tones (no samples). Run from the repo root:
     python3 tools/soundgen/footsteps.py
-It needs numpy and ffmpeg (libvorbis) and writes src/main/resources/assets/rift/sounds/footstep/<surface><n>.ogg.
+It needs numpy and ffmpeg (libvorbis) and writes src/main/resources/assets/the_zone/sounds/footstep/<surface><n>.ogg.
 """
 import subprocess
 import wave
@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 SR = 22050
-OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/rift/sounds/footstep"
+OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/the_zone/sounds/footstep"
 VARIANTS = 4
 
 

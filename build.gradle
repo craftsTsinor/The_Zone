@@ -184,27 +184,27 @@ idea {
 }
 
 // ---------------------------------------------------------------------------
-// Rift build checks. All three run as part of `check`, so `./gradlew build` fails on any of them.
+// The_Zone build checks. All three run as part of `check`, so `./gradlew build` fails on any of them.
 // ---------------------------------------------------------------------------
 
-def riftLangDir = file('src/main/resources/assets/rift/lang')
-def riftLanguages = ['en_us', 'ru_ru', 'he_il']
+def zoneLangDir = file('src/main/resources/assets/the_zone/lang')
+def zoneLanguages = ['en_us', 'ru_ru', 'he_il']
 // Captured at configuration time so the checks work with Gradle's configuration cache.
-def riftDataJson = fileTree('src/main/resources/data') { include '**/*.json' }
-def riftJavaSources = fileTree('src/main/java') { include '**/*.java' }
-def riftRoot = projectDir.toPath()
+def zoneDataJson = fileTree('src/main/resources/data') { include '**/*.json' }
+def zoneJavaSources = fileTree('src/main/java') { include '**/*.java' }
+def zoneRoot = projectDir.toPath()
 
 // Every key in en_us exists in ru_ru and he_il (and the reverse), no value is empty, and every
 // translation key referenced from data JSON (fields ending in "_key") exists.
 def checkLang = tasks.register('checkLang') {
     group = 'verification'
     description = 'Fails if a translation key is missing or empty in any language.'
-    inputs.dir(riftLangDir)
+    inputs.dir(zoneLangDir)
     inputs.dir('src/main/resources/data')
     doLast {
         def slurper = new groovy.json.JsonSlurper()
-        def langs = riftLanguages.collectEntries { code ->
-            def f = new File(riftLangDir, "${code}.json")
+        def langs = zoneLanguages.collectEntries { code ->
+            def f = new File(zoneLangDir, "${code}.json")
             if (!f.exists()) throw new GradleException("Missing language file ${f}")
             [(code): slurper.parse(f, 'UTF-8')]
         }
@@ -223,43 +223,43 @@ def checkLang = tasks.register('checkLang') {
                 collect(v)
             } else if (node instanceof List) node.each { collect(it) }
         }
-        riftDataJson.each { collect(slurper.parse(it, 'UTF-8')) }
+        zoneDataJson.each { collect(slurper.parse(it, 'UTF-8')) }
         refs.each { r -> if (!source.contains(r)) errors << "data JSON references missing translation key ${r}" }
-        // Keys written as string literals in Java: Component.translatable("rift.x.y") and friends.
-        def literalKey = ~/"((?:rift|item\.rift|block\.rift|entity\.rift|itemGroup\.rift)\.[a-z0-9_]+\.[a-z0-9_.]+|itemGroup\.rift)"/
-        riftJavaSources.each { f ->
+        // Keys written as string literals in Java: Component.translatable("the_zone.x.y") and friends.
+        def literalKey = ~/"((?:the_zone|item\.the_zone|block\.the_zone|entity\.the_zone|itemGroup\.the_zone)\.[a-z0-9_]+\.[a-z0-9_.]+|itemGroup\.the_zone)"/
+        zoneJavaSources.each { f ->
             f.readLines('UTF-8').eachWithIndex { line, i ->
                 def m = line =~ literalKey
                 m.each { match ->
                     def key = match[1]
-                    if (!key.endsWith('.') && !source.contains(key)) errors << "${riftRoot.relativize(f.toPath())}:${i + 1} uses missing key ${key}"
+                    if (!key.endsWith('.') && !source.contains(key)) errors << "${zoneRoot.relativize(f.toPath())}:${i + 1} uses missing key ${key}"
                 }
             }
         }
         // Keys built at runtime: every difficulty profile needs a name and a description.
-        riftDataJson.each { f ->
-            def parts = riftRoot.relativize(f.toPath()).toString().replace('\\', '/').split('/')
-            if (parts.length >= 6 && parts[3] == 'rift' && parts[4] == 'difficulty') {
+        zoneDataJson.each { f ->
+            def parts = zoneRoot.relativize(f.toPath()).toString().replace('\\', '/').split('/')
+            if (parts.length >= 6 && parts[3] == 'the_zone' && parts[4] == 'difficulty') {
                 def id = parts[5].replace('.json', '')
-                ["rift.difficulty.${id}", "rift.difficulty.${id}.desc"].each { k -> if (!source.contains(k.toString())) errors << "difficulty ${id} needs key ${k}" }
+                ["the_zone.difficulty.${id}", "the_zone.difficulty.${id}.desc"].each { k -> if (!source.contains(k.toString())) errors << "difficulty ${id} needs key ${k}" }
             }
         }
         if (!errors.isEmpty()) throw new GradleException("Translation check failed:\n  " + errors.join('\n  '))
-        println("checkLang: ${source.size()} keys complete in ${riftLanguages.join(', ')}")
+        println("checkLang: ${source.size()} keys complete in ${zoneLanguages.join(', ')}")
     }
 }
 
-// No player-facing literal text. A line may opt out with the marker comment `rift:allow-literal`.
+// No player-facing literal text. A line may opt out with the marker comment `the_zone:allow-literal`.
 def checkNoLiterals = tasks.register('checkNoLiterals') {
     group = 'verification'
     description = 'Fails if Java code builds player-facing text with Component.literal.'
     inputs.dir('src/main/java')
     doLast {
         def errors = []
-        riftJavaSources.each { f ->
+        zoneJavaSources.each { f ->
             f.readLines('UTF-8').eachWithIndex { line, i ->
-                if (line.contains('Component.literal(') && !line.contains('rift:allow-literal')) {
-                    errors << "${riftRoot.relativize(f.toPath())}:${i + 1}"
+                if (line.contains('Component.literal(') && !line.contains('the_zone:allow-literal')) {
+                    errors << "${zoneRoot.relativize(f.toPath())}:${i + 1}"
                 }
             }
         }
@@ -275,9 +275,9 @@ def checkNoRawGl = tasks.register('checkNoRawGl') {
     doLast {
         def banned = ['org.lwjgl.opengl', 'com.mojang.blaze3d.opengl', 'GlStateManager', 'RenderSystem', 'GL11.', 'GL30.', 'GL45.']
         def errors = []
-        riftJavaSources.each { f ->
+        zoneJavaSources.each { f ->
             f.readLines('UTF-8').eachWithIndex { line, i ->
-                banned.each { b -> if (line.contains(b)) errors << "${riftRoot.relativize(f.toPath())}:${i + 1} uses ${b}" }
+                banned.each { b -> if (line.contains(b)) errors << "${zoneRoot.relativize(f.toPath())}:${i + 1} uses ${b}" }
             }
         }
         if (!errors.isEmpty()) throw new GradleException("Raw OpenGL use is not allowed:\n  " + errors.join('\n  '))
