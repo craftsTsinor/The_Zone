@@ -1,0 +1,6 @@
+{
+  "hud.heartbeat": {
+    "subtitle": "rift.subtitle.heartbeat",
+    "sounds": ["rift:hud/heartbeat"]
+  }
+}

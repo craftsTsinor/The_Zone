@@ -4,6 +4,7 @@ import dev.craftstsinor.rift.config.RiftConfig;
 import dev.craftstsinor.rift.core.Rift;
 import dev.craftstsinor.rift.difficulty.client.ClientDifficulty;
 import dev.craftstsinor.rift.difficulty.client.DifficultyScreen;
+import dev.craftstsinor.rift.hud.client.RiftHud;
 import dev.craftstsinor.rift.net.DifficultySyncPayload;
 import dev.craftstsinor.rift.net.OpenDifficultyChoicePayload;
 import dev.craftstsinor.rift.pda.PdaClientBridge;
@@ -28,6 +29,7 @@ public final class RiftClient {
     public RiftClient(IEventBus modBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener(RiftClient::registerPayloadHandlers);
+        RiftHud.register(modBus);
         NeoForge.EVENT_BUS.addListener(RiftClient::onScreenInit);
         NeoForge.EVENT_BUS.addListener(RiftClient::onLogout);
         PdaClientBridge.setOpener(() -> Minecraft.getInstance().gui.setScreen(new PdaScreen()));

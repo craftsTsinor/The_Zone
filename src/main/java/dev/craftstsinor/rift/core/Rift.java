@@ -11,6 +11,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import dev.craftstsinor.rift.difficulty.DifficultyService;
+import dev.craftstsinor.rift.hud.HudRegistries;
+import dev.craftstsinor.rift.survival.SurvivalRegistries;
 import org.slf4j.Logger;
 
 @Mod(Rift.MODID)
@@ -20,6 +22,8 @@ public final class Rift {
 
     public Rift(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.LOCAL, RiftConfig.SPEC, RiftConfig.FILE_NAME);
+        SurvivalRegistries.register(modBus);
+        HudRegistries.register(modBus);
         RiftRegistries.register(modBus);
         modBus.addListener(RiftNetwork::register);
         modBus.addListener(ModConfigEvent.Reloading.class, e -> {
