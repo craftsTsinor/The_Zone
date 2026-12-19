@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "the_zone:anomaly_field",
+  "step": "surface_structures"
+}

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/rift/textures"
+ROOT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/the_zone/textures"
 K = (28, 30, 26, 255)
 
 

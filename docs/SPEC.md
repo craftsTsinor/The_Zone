@@ -1,4 +1,4 @@
-# Rift: full feature spec
+# The_Zone: full feature spec
 
 This is the owner's original spec, copied verbatim (2026-12-18). PLAN.md turns it into architecture
 and phases. Where PLAN.md records a later decision (versions, casings, package name), PLAN.md wins.
@@ -10,7 +10,7 @@ You are building a Minecraft Java Edition mod: a gritty survival experience insp
 
 ## Tech
 - Target the LATEST Minecraft Java release: 26.4.x, with the latest NeoForge 26.4.0.x build (currently beta). Before starting, check the NeoForged maven / neoforged.net for the newest NeoForge 26.4 build and the newest ModDevGradle plugin, and use those exact versions.
-- Java 25 (required since Minecraft 26.1). Gradle with ModDevGradle. Mod id: `rift`.
+- Java 25 (required since Minecraft 26.1). Gradle with ModDevGradle. Mod id: `the_zone`.
 - Minecraft 26.x ships unobfuscated; use the official names directly.
 - Rendering: Minecraft 26.4 uses Vulkan by default with OpenGL as fallback. All custom rendering (HUD, screen effects, blur, distortion, casings, vehicles, turrets, cutscenes) must go through Minecraft's/NeoForge's render abstraction. No raw OpenGL calls. Must work on both backends.
 - Shader compatibility target: Iris for NeoForge 26.4.
@@ -33,7 +33,7 @@ Five levels, each with a cool original name and a short description in all three
 1. **Tourist** (Easy): you can do whatever you want without trying hard and kill everything. Enemies miss a lot and react slowly, you take little damage, loot is plentiful, prices are low, hunger/thirst/fatigue build slowly, jams are rare and emissions give long warnings.
 2. **Drifter** (Normal): you can't walk around without fear anymore. Careless play gets you killed; you need cover, plates, meds and planning.
 3. **Veteran** (Hard): three enemies with the same weapon as yours will very likely kill you. Enemies are accurate, flank, use grenades and suppress. Loot is scarce and prices are high.
-4. **Rift Walker** (Very Hard): one enemy with the same gear as yours will almost surely kill you in a head-on fight. You survive only with ambushes, stealth, terrain and better gear.
+4. **Zone Walker** (Very Hard): one enemy with the same gear as yours will almost surely kill you in a head-on fight. You survive only with ambushes, stealth, terrain and better gear.
 5. **Dead Man** (Impossible): even an enemy with a worse rifle than yours will kill you head-on. Only perfect ambushes, preparation and luck keep you alive.
 
 Tuning levers per profile: enemy accuracy, reaction time, damage dealt and taken (both ways), AI aggression and tactics, mutant density and speed, loot and stash quantity, trader prices, hunger/thirst/fatigue/radiation rates, jam chance, fuel prices and gas-station refill rate, emission warning time, strength gain and decay rates.
@@ -42,14 +42,14 @@ Validate with automated duel simulations (GameTests): a standard bot with the pl
 - Tourist: 1 vs 3 equal gear > 80%
 - Drifter: 1 vs 1 equal ≈ 65%; 1 vs 3 equal ≈ 25%
 - Veteran: 1 vs 1 equal ≈ 45%; 1 vs 3 equal < 10%
-- Rift Walker: 1 vs 1 equal < 10%
+- Zone Walker: 1 vs 1 equal < 10%
 - Dead Man: 1 vs 1 against a WORSE-armed enemy < 10%
 Print a table of measured vs target rates and adjust the profiles until they match.
 
 ## Features
 
 ### World
-1. **New world, "The Rift" dimension**: entered through a checkpoint/portal structure. Custom world generation with distinct zones, each made of custom biomes:
+1. **New world, "The Zone" dimension**: entered through a checkpoint/portal structure. Custom world generation with distinct zones, each made of custom biomes:
    - Outskirts: overgrown fields, abandoned villages, checkpoints
    - Bog: swamp, heavy fog, rotting boats and huts
    - Rust Fields: industrial ruins, factories, rail yards
@@ -132,7 +132,7 @@ Print a table of measured vs target rates and adjust the profiles until they mat
 ### People
 21. **NPCs you can talk to**: human NPCs in camps, with factions and reputation. Dialog GUI with branching options defined in JSON. Roles: trader (buy/sell, sells magazines, armor plates, food and water), technician (repairs and upgrades weapons, armor and vehicles, installs vehicle gun mounts), quest giver (fetch/kill/escort quests), ambient campers. Hostile faction NPCs use guns with the same magazine and jamming rules.
 22. **Military (perimeter soldiers)**:
-   - To the military, every person inside the Rift is a criminal trespasser.
+   - To the military, every person inside the Zone is a criminal trespasser.
    - Soldiers guard the outer perimeter fence, checkpoints and restricted military areas (posts, bases, crash sites).
    - Entering their area: a loudspeaker warning and a few seconds to leave, then they shoot to kill. Inside restricted areas there is no warning.
    - They are well-armed: rifles, machine guns, armor plates, grenades, sometimes armed vehicles and helicopter support. They patrol, flank and call reinforcements.
@@ -163,7 +163,7 @@ Print a table of measured vs target rates and adjust the profiles until they mat
 
 ### Death
 29. **Death cutscenes**: every death plays a short cinematic (5–10 seconds) before the death screen.
-   - **Killed by a human** (bandit, soldier, hostile faction): third-person camera. The wounded player is on the ground or on their knees and begs for their life; the killer answers in character, raises the weapon and fires anyway. Bandits mock, soldiers are cold and official, fanatics speak like a cult. Make at least 10 different variants, each with its own begging lines (e.g. offering money, saying they have a family, promising to leave the Rift) and its own killer reply. Cut to black exactly on the gunshot: sound only, no gore, no visible impact.
+   - **Killed by a human** (bandit, soldier, hostile faction): third-person camera. The wounded player is on the ground or on their knees and begs for their life; the killer answers in character, raises the weapon and fires anyway. Bandits mock, soldiers are cold and official, fanatics speak like a cult. Make at least 10 different variants, each with its own begging lines (e.g. offering money, saying they have a family, promising to leave the Zone) and its own killer reply. Cut to black exactly on the gunshot: sound only, no gore, no visible impact.
    - **Other causes** get their own short cutscenes, 1–2 variants each: mutants, anomalies, emission, radiation, thirst/hunger, psy field, falling, vehicle crash. All non-graphic.
    - The variant is picked by the killer's faction and the cause, never the same one twice in a row.
    - Subtitles in all three languages; voice lines optional (leave hooks for audio files).
@@ -172,8 +172,8 @@ Print a table of measured vs target rates and adjust the profiles until they mat
    - Death screen afterwards: cause of death, killer, days survived, kills, money earned, Strength level, current and lowest-used difficulty.
 
 ### Story & look
-30. **Main story**: a quest chain that leads to The Core and reveals what created the Rift, with 3 endings based on the player's choices and faction.
-31. **Realistic look**: 32x gritty, desaturated resource pack for all custom blocks and the vanilla blocks used in the Rift. Generate textures procedurally with a script (noise, rust, dirt, weathering) so hand-made art can replace them later. Models in Blockbench-compatible format so they can be replaced by better ones. Stay compatible with shader packs.
+30. **Main story**: a quest chain that leads to The Core and reveals what created the Zone, with 3 endings based on the player's choices and faction.
+31. **Realistic look**: 32x gritty, desaturated resource pack for all custom blocks and the vanilla blocks used in the Zone. Generate textures procedurally with a script (noise, rust, dirt, weathering) so hand-made art can replace them later. Models in Blockbench-compatible format so they can be replaced by better ones. Stay compatible with shader packs.
 
 ## Process
 - First explore, then write PLAN.md (architecture, phases, risks). Wait for my approval before coding.
@@ -181,7 +181,7 @@ Print a table of measured vs target rates and adjust the profiles until they mat
   (1) setup + localization system (en/ru/he) + difficulty profiles skeleton with raise/lower + HUD + health/stamina/fatigue/hunger/thirst
   (2) movement + carry weight
   (3) anomalies + detector + artifacts
-  (4) Rift dimension + zones + weather + darkness + flashlight/night vision + water sources
+  (4) Zone dimension + zones + weather + darkness + flashlight/night vision + water sources
   (5) weapons + magazines + casings + jamming + grenades + light machine gun
   (6) armor/suits/gas masks + armor plates + attachments/upgrades
   (7) mutants (all types) + dynamic spawning + mutant parts
@@ -201,7 +201,7 @@ Print a table of measured vs target rates and adjust the profiles until they mat
 ## Decisions made after the spec (see PLAN.md section 5)
 - Minecraft 26.4.0 with NeoForge 26.4.0.34-beta (not 26.4.1).
 - Casings and belt links are client-side physics objects: they fall, bounce, make a sound and disappear after the configured time.
-- Java package `dev.craftstsinor.rift`.
+- Java package `dev.craftstsinor.thezone`.
 - Phase 1 is split into 1a (done) and 1b (HUD and meters).
 - Every deliverable (code or plan) is reviewed by a fresh cold agent before hand-over.
 - Plan revised 2026-12-19 (PLAN.md section 5, item 5): phases 4, 7, 8, 12 and 15 are split into smaller steps, PRs are stacked with linear history, and play-tests come with instructions in three languages.

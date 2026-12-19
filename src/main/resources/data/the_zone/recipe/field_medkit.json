@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["the_zone:bandage", "the_zone:bandage", "minecraft:honey_bottle", "minecraft:leather"],
+  "result": { "count": 1, "id": "the_zone:field_medkit" }
+}

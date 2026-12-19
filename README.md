@@ -1,4 +1,4 @@
-# Rift
+# The_Zone
 
 A gritty survival mod for Minecraft Java Edition: an exclusion zone full of anomalies, mutants,
 scavengers and soldiers. Everything in it (names, lore, art, sounds and text) is original.
@@ -28,9 +28,9 @@ Exact versions are pinned in `gradle.properties` and `build.gradle`.
 ## Languages
 
 English (`en_us`), Russian (`ru_ru`) and Hebrew (`he_il`). Every player-facing string is a
-translation key in `src/main/resources/assets/rift/lang/`. The build fails if a key is missing or
+translation key in `src/main/resources/assets/the_zone/lang/`. The build fails if a key is missing or
 empty in any language, or if a data JSON field ending in `_key` points to a key that doesn't exist.
-Hebrew is right-to-left: every Rift screen mirrors its layout in Hebrew.
+Hebrew is right-to-left: every Zone screen mirrors its layout in Hebrew.
 
 ## Difficulty
 
@@ -49,20 +49,20 @@ The PDA shows the current level and the lowest level ever used in this world.
 
 | Level | In short |
 |---|---|
-| **Tourist** | The Rift barely bites. You can do anything and win. |
+| **Tourist** | The Zone barely bites. You can do anything and win. |
 | **Drifter** | Careless play gets you killed: use cover, plates, meds and a plan. |
 | **Veteran** | Three enemies with your weapon will most likely kill you. |
-| **Rift Walker** | One equal enemy will almost surely win a straight fight. |
+| **Zone Walker** | One equal enemy will almost surely win a straight fight. |
 | **Dead Man** | Even a worse-armed enemy kills you head-on. |
 
-All numbers for each level live in `data/rift/difficulty/<level>.json` (24 levers: enemy accuracy
+All numbers for each level live in `data/the_zone/difficulty/<level>.json` (24 levers: enemy accuracy
 and reaction, damage both ways, AI aggression and tactics, mutant density and speed, loot, stashes,
 prices, fuel, hunger, thirst, fatigue, radiation, fall damage, anomaly damage, artifact growth, jam chance, emission warning, Strength
 gain and decay). Every system reads its numbers from the active profile. A datapack can override any file.
 
 ## Config
 
-One file: `config/rift.toml`, with a section per system.
+One file: `config/the_zone.toml`, with a section per system.
 
 | Section | Option | Default | Meaning |
 |---|---|---|---|
@@ -72,7 +72,7 @@ One file: `config/rift.toml`, with a section per system.
 | difficulty | `opsOnlyOnServers` | `true` | On servers, only operators may change difficulty |
 | combat | `alertRadius` | `48` | Hostiles this close and hunting you put you in combat |
 | combat | `memoryTicks` | `200` | You stay in combat this long after being hit |
-| survival | `enabled` | `true` | Rift meters on (off = vanilla food and regeneration) |
+| survival | `enabled` | `true` | Zone meters on (off = vanilla food and regeneration) |
 | survival | `hungerEmptyDays` / `thirstEmptyDays` | `2.0` / `1.25` | In-game days for a full meter to empty at Drifter |
 | survival | `fatigueFullDays` | `2.0` | In-game days awake until full fatigue at Drifter |
 | survival | `sprintThirstMult` / `sprintFatigueMult` | `2.5` / `2.0` | How much faster sprinting drains thirst / builds fatigue |
@@ -99,19 +99,19 @@ One file: `config/rift.toml`, with a section per system.
 | movement | `overloadSlowdown`, `overloadMaxSlowdown`, `overloadLimit` | `0.35`, `0.8`, `1.5` | Overload slowdown, its maximum, and the load where it peaks |
 | movement | `heavyThirstMult` | `1.5` | Thirst multiplier above the comfortable load |
 | movement | `lean`, `leanDistance`, `leanAngle`, `leanTicks`, `leanSlowdown` | `true`, `0.55`, `12`, `5`, `0.3` | Leaning |
-| movement | `footsteps`, `footstepVolume` | `true`, `0.3` | Rift footsteps and their volume |
+| movement | `footsteps`, `footstepVolume` | `true`, `0.3` | Zone footsteps and their volume |
 | movement | `footstepCrouchMult`, `footstepSprintMult`, `footstepLoadNoise` | `0.3`, `1.6`, `0.5` | Footsteps get quiet crouching, loud sprinting, louder with load |
-| hud | `enabled` | `true` | Rift HUD (off = vanilla HUD) |
+| hud | `enabled` | `true` | Zone HUD (off = vanilla HUD) |
 | hud | `compass`, `showNumbers` | `true`, `false` | Compass strip; numbers next to bars |
 | hud | `screenEffects`, `blur` | `true`, `true` | Screen effects; blurred vision |
 | hud | `lowHealth` | `0.3` | Health fraction where the heartbeat starts |
-| anomalies | `enabled`, `generate` | `true`, `true` | Anomalies work at all; new anomaly fields generate in new chunks (Overworld until the Rift dimension in phase 4) |
+| anomalies | `enabled`, `generate` | `true`, `true` | Anomalies work at all; new anomaly fields generate in new chunks (Overworld until the Zone dimension in phase 4) |
 | anomalies | `detectorRange`, `detectorUpdateTicks` | `20`, `5` | Blocks the detector reaches; how often the server updates it |
 | anomalies | `detectorFastestBeep`, `detectorSlowestBeep` | `2`, `30` | Ticks between beeps right next to an anomaly / at the edge of range |
 | anomalies | `beltSlots` | `3` | Artifact belt slots that work (1 to 5) |
 | anomalies | `artifactRateMult` | `1.0` | Extra multiplier on how fast anomalies grow artifacts (the difficulty profile multiplies it too) |
 | client | `pauseMenuDifficultyButton` | `true` | Show the difficulty button in the pause menu |
-| client | `headBob` | `1.0` | Strength of the Rift head bob (0 = off; also off when vanilla View Bobbing is off) |
+| client | `headBob` | `1.0` | Strength of the Zone head bob (0 = off; also off when vanilla View Bobbing is off) |
 | client | `anomalyHaze` | `true` | Shimmering haze on screen when you stand close to an anomaly |
 
 ## Survival
@@ -127,7 +127,7 @@ Every meter runs from 0 to 100.
 | **Food** (hunger) | Empties in about 2 in-game days | At 0 you take damage over time | Canned Stew, Army Crackers, any vanilla food |
 | **Water** (thirst) | Empties faster than hunger (about 1.25 days), much faster when sprinting | Below 25 slower stamina refill; below 10 blurred vision and dizziness; at 0 damage until death | Bottled Water, Canned Lemonade, energy drinks, milk |
 | **Bleeding** (level 0 to 3) | Hits from creatures and projectiles can start or worsen it | Loses health over time; higher levels bleed faster. Light bleeding (level 1) stops on its own after a minute | Bandage or Field Medkit |
-| **Radiation** | Raw water (a water bottle), and later the Rift's zones and anomalies | From 25 it hurts, faster as it rises; static on the screen | Rad-Purge Tablets; Grey Birch Spirit lowers it a little but blurs your vision |
+| **Radiation** | Raw water (a water bottle), and later the Zone's areas and their anomalies | From 25 it hurts, faster as it rises; static on the screen | Rad-Purge Tablets; Grey Birch Spirit lowers it a little but blurs your vision |
 
 Hunger, thirst, fatigue and radiation rates come from the difficulty level (Tourist drains at half
 speed, Dead Man at up to 1.7x). Raw water from a vanilla water bottle quenches thirst but adds
@@ -145,12 +145,12 @@ Until traders and loot arrive (phases 8 and 9), four items can be crafted (shape
 | Rad-Purge Tablets | 3 dried kelp, sugar |
 
 Items: Bottled Water, Canned Lemonade, Voltline Energy Drink, Grey Birch Spirit, Canned Stew,
-Army Crackers, Bandage, Field Medkit, Rad-Purge Tablets. They are in the Rift creative tab. What
-each one does lives in `data/rift/rift_consumable/*.json`, so a datapack can change it (vanilla
+Army Crackers, Bandage, Field Medkit, Rad-Purge Tablets. They are in the creative tab The_Zone. What
+each one does lives in `data/the_zone/zone_consumable/*.json`, so a datapack can change it (vanilla
 milk, honey and water bottles are defined there too).
 
-Operators can test with `/rift survival <stamina|fatigue|hunger|thirst|radiation|bleeding> [value]`
-and `/rift survival reset`.
+Operators can test with `/zone survival <stamina|fatigue|hunger|thirst|radiation|bleeding> [value]`
+and `/zone survival reset`.
 
 ## Movement and carry weight
 
@@ -161,13 +161,13 @@ mode; creative and spectator players move the vanilla way.
   pack makes speeding up slower still. No inertia while swimming, climbing, riding or flying.
 - **Lower jump:** about 1.05 blocks instead of 1.25, so you can still climb one block. **No auto-jump.**
 - **Heavier falls:** you take damage from 2.5 blocks (vanilla 3), and fall damage is multiplied by
-  the difficulty (Tourist 1x, Drifter 1.35x, Veteran 1.6x, Rift Walker 1.8x, Dead Man 2x) and by a
+  the difficulty (Tourist 1x, Drifter 1.35x, Veteran 1.6x, Zone Walker 1.8x, Dead Man 2x) and by a
   heavy load.
 - **Head bob:** a heavier dip on each step and a small sway, stronger with a heavy pack. It works on
   top of vanilla View Bobbing and is off when that is off (`headBob` in the `[client]` config).
-- **Footsteps:** players make original Rift footstep sounds for dirt, grass, gravel, stone, wood,
+- **Footsteps:** players make original Zone footstep sounds for dirt, grass, gravel, stone, wood,
   metal, sand, snow and mud. Crouching is quiet, sprinting and heavy loads are loud. Which block
-  sounds like what lives in `data/rift/data_maps/block/footstep_surface.json`; blocks that aren't
+  sounds like what lives in `data/the_zone/data_maps/block/footstep_surface.json`; blocks that aren't
   listed keep their vanilla step sound.
 - **Leaning:** hold **Z** (left) or **C** (right) to lean around a corner: the camera tilts and moves
   sideways (walls stop it), you move slower and can't sprint. Other players see you lean.
@@ -183,7 +183,7 @@ bundles weigh what they hold. Your max carry weight is 30 kg; Strength (phase 8)
 | Half to max | Up to 15% slower, louder steps, thirst drops 1.5x faster, harder falls; amber weight icon on the HUD |
 | Above max (**overloaded**) | 35% slower, rising to 80% at 1.5x max; no sprinting; jump about 0.76 blocks (slabs yes, full blocks no); red blinking icon |
 
-Weights live in the data map `data/rift/data_maps/item/weight.json` (items or item tags, a number in
+Weights live in the data map `data/the_zone/data_maps/item/weight.json` (items or item tags, a number in
 kg or `{"kg": 1.2}`); a datapack can add or change any of them. Items with no entry weigh 0.1 kg,
 block items 0.4 kg (`defaultItemKg` / `defaultBlockKg` in the config).
 
@@ -226,13 +226,13 @@ spectator mode don't set anomalies off. Mobs do, and so do bolts.
 by default (`beltSlots`, up to five); only artifacts fit. Artifacts work while they are on the belt,
 not in your pack. The belt drops when you die, unless `keepInventory` is on.
 
-All anomaly numbers are data: `data/rift/data_maps/block/anomaly.json` (radii, damage, timing, throw
-speed and effect levels, which artifacts grow) and `data/rift/data_maps/item/artifact.json` (effects). A datapack can change them
-or add new artifacts. Where fields generate is `data/rift/neoforge/biome_modifier/anomaly_field.json`.
+All anomaly numbers are data: `data/the_zone/data_maps/block/anomaly.json` (radii, damage, timing, throw
+speed and effect levels, which artifacts grow) and `data/the_zone/data_maps/item/artifact.json` (effects). A datapack can change them
+or add new artifacts. Where fields generate is `data/the_zone/neoforge/biome_modifier/anomaly_field.json`.
 
 ## HUD
 
-The Rift HUD replaces vanilla hearts, hunger, armor and the hotbar:
+The Zone HUD replaces vanilla hearts, hunger, armor and the hotbar:
 
 - **Bottom left:** health (green when poisoned, dark when withering, pale blue when frozen; extra hearts
   show as a gold strip), stamina, radiation (when above 0) and armor (when you wear any) bars.
@@ -253,7 +253,7 @@ the game's menu blur, so its strength follows the "Menu Background Blur" video s
 |---|---|
 | Open the PDA | Use (right-click) while holding the PDA |
 | Eat, drink, use meds | Hold use (right-click) with the item |
-| Lean left / right | Hold **Z** / **C** (Options > Controls > Rift) |
+| Lean left / right | Hold **Z** / **C** (Options > Controls > The_Zone) |
 | Open the artifact belt | **B** |
 | Throw a bolt | Use (right-click) while holding bolts |
 
