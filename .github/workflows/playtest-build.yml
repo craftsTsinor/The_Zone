@@ -1,0 +1,130 @@
+# Builds the mod for every pull request and publishes the jar as a pre-release named "build-pr-<N>",
+# so play-testers can download it from GitHub (Releases, or the link in the PR comment).
+# It can also be run by hand for any open PR: Actions > Playtest build > Run workflow, enter the PR number.
+# When a PR is closed or merged, its pre-release and tag are removed.
+name: Playtest build
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, closed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to build
+        required: true
+
+permissions:
+  contents: write        # create and update the pre-release and its tag
+  pull-requests: write   # comment the download link on the PR
+
+concurrency:
+  group: playtest-build-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Only open PRs from this repository (fork PRs get a read-only token and can't publish).
+    # "edited" only matters when the base branch changed (a stacked PR retargeted after its parent merged).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.action != 'closed' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       (github.event.action != 'edited' || github.event.changes.base != null))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PR: ${{ github.event.pull_request.number || inputs.pr }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Find the PR head commit
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! [[ "$PR" =~ ^[0-9]+$ ]]; then echo "PR must be a number, got: $PR"; exit 1; fi
+          sha=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build
+        run: ./gradlew build --console=plain
+
+      - name: GameTests
+        run: ./gradlew runGameTestServer --console=plain
+
+      - name: Publish the jar as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha='${{ steps.pr.outputs.sha }}'
+          tag="build-pr-$PR"
+          jar=$(ls build/libs/*.jar | grep -v -e '-sources' -e '-javadoc' | head -n 1)
+          asset="build/$(basename "$jar" .jar)-pr${PR}.jar"
+          cp "$jar" "$asset"
+          name=$(basename "$asset")
+          title=$(gh api "repos/$REPO/pulls/$PR" --jq .title)
+          {
+            echo "Play-test build of #$PR ($title), commit ${sha:0:7}."
+            echo
+            echo "Download **$name** below (under Assets) and put it in your mods folder. Keep only one mod jar there."
+            echo "Ignore the two \"Source code\" files: they are not the mod."
+            echo
+            echo "This page is updated every time the PR changes, so it always has the newest build."
+          } > notes.md
+          # Update in place (never delete first), so a cancelled run can't leave the PR without a download.
+          if gh release view "$tag" --repo "$REPO" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$REPO/git/refs/tags/$tag" -f sha="$sha" -F force=true > /dev/null
+            gh release upload "$tag" "$asset" --repo "$REPO" --clobber
+            gh release edit "$tag" --repo "$REPO" --notes-file notes.md --title "Play-test build: PR #$PR" --prerelease
+            # Drop jars from older builds whose file name differed (for example after a version bump).
+            gh release view "$tag" --repo "$REPO" --json assets --jq '.assets[].name' | while read -r old; do
+              if [ "$old" != "$name" ]; then gh release delete-asset "$tag" "$old" --repo "$REPO" --yes; fi
+            done
+          else
+            gh release create "$tag" "$asset" --repo "$REPO" --target "$sha" \
+              --prerelease --title "Play-test build: PR #$PR" --notes-file notes.md
+          fi
+          url="https://github.com/$REPO/releases/download/$tag/$name"
+          echo "Download: $url" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "URL=$url"
+            echo "ASSET=$name"
+            echo "SHORT=${sha:0:7}"
+          } >> "$GITHUB_ENV"
+
+      - name: Comment the download link on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          marker='<!-- playtest-build -->'
+          body="$marker
+          **Play-test build:** [$ASSET]($URL) (commit $SHORT). This link always points to the newest build of this PR."
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\")))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
+
+  clean-up:
+    # A closed or merged PR doesn't need its play-test download any more.
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the pre-release and its tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: build-pr-${{ github.event.pull_request.number }}
+        run: gh release delete "$TAG" --cleanup-tag --yes --repo "${{ github.repository }}" || true
