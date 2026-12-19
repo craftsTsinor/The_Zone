@@ -20,6 +20,8 @@
     "fall_damage_mult": 1.6,
     "jam_chance_mult": 1.3,
     "emission_warning_seconds": 120,
+    "anomaly_damage_mult": 1.25,
+    "artifact_spawn_mult": 0.8,
     "strength_gain_mult": 0.85,
     "strength_decay_mult": 1.2
   }

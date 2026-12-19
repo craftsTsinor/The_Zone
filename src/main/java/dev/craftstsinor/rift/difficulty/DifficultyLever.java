@@ -31,6 +31,9 @@ public enum DifficultyLever {
     // Gear and world
     JAM_CHANCE_MULT("jam_chance_mult", 0, 10),
     EMISSION_WARNING_SECONDS("emission_warning_seconds", 0, 1200),
+    // Anomalies
+    ANOMALY_DAMAGE_MULT("anomaly_damage_mult", 0, 10),
+    ARTIFACT_SPAWN_MULT("artifact_spawn_mult", 0, 10),
     // Fitness
     STRENGTH_GAIN_MULT("strength_gain_mult", 0, 10),
     STRENGTH_DECAY_MULT("strength_decay_mult", 0, 10);

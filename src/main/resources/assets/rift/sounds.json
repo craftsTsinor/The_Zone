@@ -85,5 +85,101 @@
       "rift:footstep/mud3",
       "rift:footstep/mud4"
     ]
+  },
+  "anomaly.gravity.hum": {
+    "subtitle": "rift.subtitle.anomaly_hum",
+    "sounds": [
+      {
+        "name": "rift:anomaly/gravity_hum",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "anomaly.gravity.charge": {
+    "subtitle": "rift.subtitle.anomaly_charge",
+    "sounds": [
+      "rift:anomaly/gravity_charge"
+    ]
+  },
+  "anomaly.gravity.discharge": {
+    "subtitle": "rift.subtitle.anomaly_discharge.gravity",
+    "sounds": [
+      "rift:anomaly/gravity_discharge"
+    ]
+  },
+  "anomaly.fire.hum": {
+    "subtitle": "rift.subtitle.anomaly_hum",
+    "sounds": [
+      {
+        "name": "rift:anomaly/fire_hum",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "anomaly.fire.charge": {
+    "subtitle": "rift.subtitle.anomaly_charge",
+    "sounds": [
+      "rift:anomaly/fire_charge"
+    ]
+  },
+  "anomaly.fire.discharge": {
+    "subtitle": "rift.subtitle.anomaly_discharge.fire",
+    "sounds": [
+      "rift:anomaly/fire_discharge"
+    ]
+  },
+  "anomaly.electric.hum": {
+    "subtitle": "rift.subtitle.anomaly_hum",
+    "sounds": [
+      {
+        "name": "rift:anomaly/electric_hum",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "anomaly.electric.charge": {
+    "subtitle": "rift.subtitle.anomaly_charge",
+    "sounds": [
+      "rift:anomaly/electric_charge"
+    ]
+  },
+  "anomaly.electric.discharge": {
+    "subtitle": "rift.subtitle.anomaly_discharge.electric",
+    "sounds": [
+      "rift:anomaly/electric_discharge"
+    ]
+  },
+  "anomaly.acid.hum": {
+    "subtitle": "rift.subtitle.anomaly_hum",
+    "sounds": [
+      {
+        "name": "rift:anomaly/acid_hum",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "anomaly.acid.charge": {
+    "subtitle": "rift.subtitle.anomaly_charge",
+    "sounds": [
+      "rift:anomaly/acid_charge"
+    ]
+  },
+  "anomaly.acid.discharge": {
+    "subtitle": "rift.subtitle.anomaly_discharge.acid",
+    "sounds": [
+      "rift:anomaly/acid_discharge"
+    ]
+  },
+  "detector.beep": {
+    "subtitle": "rift.subtitle.detector_beep",
+    "sounds": [
+      "rift:detector/beep"
+    ]
+  },
+  "artifact.spawn": {
+    "subtitle": "rift.subtitle.artifact_spawn",
+    "sounds": [
+      "rift:artifact/spawn"
+    ]
   }
 }

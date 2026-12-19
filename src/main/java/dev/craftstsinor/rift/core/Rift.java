@@ -1,6 +1,8 @@
 package dev.craftstsinor.rift.core;
 
 import com.mojang.logging.LogUtils;
+import dev.craftstsinor.rift.anomalies.AnomalyRegistries;
+import dev.craftstsinor.rift.anomalies.ArtifactService;
 import dev.craftstsinor.rift.config.RiftConfig;
 import dev.craftstsinor.rift.core.test.RiftGameTests;
 import dev.craftstsinor.rift.net.RiftNetwork;
@@ -26,6 +28,8 @@ public final class Rift {
         container.registerConfig(ModConfig.Type.LOCAL, RiftConfig.SPEC, RiftConfig.FILE_NAME);
         SurvivalRegistries.register(modBus);
         MovementRegistries.register(modBus);
+        AnomalyRegistries.register(modBus);
+        ArtifactService.init();
         HudRegistries.register(modBus);
         RiftRegistries.register(modBus);
         modBus.addListener(RiftNetwork::register);

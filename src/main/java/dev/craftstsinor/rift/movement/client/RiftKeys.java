@@ -17,6 +17,10 @@ public final class RiftKeys {
     public static final KeyMapping LEAN_RIGHT = new KeyMapping("key.rift.lean_right", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY);
 
+    /** Opens the artifact belt. B, which vanilla leaves free. */
+    public static final KeyMapping OPEN_BELT = new KeyMapping("key.rift.open_belt", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_B, CATEGORY);
+
     private RiftKeys() {
     }
 
@@ -24,5 +28,6 @@ public final class RiftKeys {
         event.registerCategory(CATEGORY);
         event.register(LEAN_LEFT);
         event.register(LEAN_RIGHT);
+        event.register(OPEN_BELT);
     }
 }

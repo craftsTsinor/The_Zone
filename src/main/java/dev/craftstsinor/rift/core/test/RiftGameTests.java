@@ -11,6 +11,7 @@ import dev.craftstsinor.rift.difficulty.DifficultyRules.Result;
 import dev.craftstsinor.rift.difficulty.DifficultyState;
 import dev.craftstsinor.rift.survival.test.SurvivalGameTests;
 import dev.craftstsinor.rift.movement.test.MovementGameTests;
+import dev.craftstsinor.rift.anomalies.test.AnomalyGameTests;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -46,6 +47,7 @@ public final class RiftGameTests {
         fn("combat_detection", RiftGameTests::combatDetection);
         SurvivalGameTests.register(RiftGameTests::fn);
         MovementGameTests.register(RiftGameTests::fn);
+        AnomalyGameTests.register(RiftGameTests::fn);
         FUNCTIONS.register(modBus);
         modBus.addListener(RiftGameTests::registerTests);
     }
@@ -81,10 +83,10 @@ public final class RiftGameTests {
                 DifficultyLever.AI_TACTICS, DifficultyLever.MUTANT_DENSITY_MULT, DifficultyLever.TRADER_PRICE_MULT,
                 DifficultyLever.HUNGER_RATE_MULT, DifficultyLever.THIRST_RATE_MULT, DifficultyLever.FATIGUE_RATE_MULT,
                 DifficultyLever.RADIATION_RATE_MULT, DifficultyLever.FALL_DAMAGE_MULT, DifficultyLever.JAM_CHANCE_MULT, DifficultyLever.FUEL_PRICE_MULT,
-                DifficultyLever.STRENGTH_DECAY_MULT};
+                DifficultyLever.STRENGTH_DECAY_MULT, DifficultyLever.ANOMALY_DAMAGE_MULT};
         DifficultyLever[] falling = {DifficultyLever.ENEMY_REACTION_TICKS, DifficultyLever.DAMAGE_FROM_PLAYER_MULT,
                 DifficultyLever.LOOT_QUANTITY_MULT, DifficultyLever.STASH_QUANTITY_MULT, DifficultyLever.FUEL_REFILL_RATE_MULT,
-                DifficultyLever.EMISSION_WARNING_SECONDS, DifficultyLever.STRENGTH_GAIN_MULT};
+                DifficultyLever.EMISSION_WARNING_SECONDS, DifficultyLever.STRENGTH_GAIN_MULT, DifficultyLever.ARTIFACT_SPAWN_MULT};
         DifficultyLevel[] levels = DifficultyLevel.values();
         for (int i = 1; i < levels.length; i++) {
             DifficultyProfile easier = DifficultyProfiles.get(levels[i - 1]);

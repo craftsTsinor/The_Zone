@@ -1,5 +1,87 @@
 # Changelog
 
+## 0.4.0: phase 3, anomalies and artifacts (2026-12-18)
+
+Built on the same pinned versions as 0.1.0 (Minecraft 26.4, NeoForge 26.4.0.34-beta, ModDevGradle 2.0.151, Java 25).
+
+### Added
+- Four anomalies as invisible, non-solid blocks with a block entity: Undertow (gravity: pulls you in, then crushes
+  and throws), Kiln (fire: drains thirst nearby, burns and ignites), Static Nest (electric: shock and slowness) and
+  Caustic Pool (acid: burns, poisons, wears armor). Server-side state machine idle -> charge -> discharge -> cooldown,
+  set off by players in survival or adventure, mobs and bolts. Revealed by vanilla particles, a hum, a charge sound
+  and a screen haze close by. Creative players holding an anomaly item see its outline.
+- Every anomaly number is the data map `rift:anomaly` on blocks (`data_maps/block/anomaly.json`): radii, damage,
+  timing, burn and effect lengths, armor wear, which artifacts grow and how fast.
+- New damage types `rift:anomaly_gravity|fire|electric|acid` with death messages (for phase 14's cutscenes).
+  They ignore shields and knockback; the fire one counts as fire.
+- Anomaly detector: beeps faster the closer the nearest anomaly is, in either hand. The server finds the anomaly
+  and sends the distance (`detector` payload); the client only beeps.
+- Bolts: a throwable item that sets anomalies off and drops back to the ground to be picked up.
+- Eight artifacts (two per anomaly), each with a buff and a drawback, defined in the data map `rift:artifact` on
+  items (`data_maps/item/artifact.json`): attribute modifiers, meter changes per minute, resistance or weakness to
+  an anomaly kind, extra carry weight. Anomalies grow them over time inside their field; some start with one.
+- Artifact belt: a synced player attachment (`rift:artifact_belt`) with 3 working slots (config, up to 5), opened
+  with B or by using an artifact; artifacts only work while on the belt. Mirrored in Hebrew.
+- Anomaly fields generate in new Overworld chunks (feature `rift:anomaly_field`, biome modifier), until the Rift
+  dimension arrives in phase 4.
+- Difficulty levers `anomaly_damage_mult` (0.6 / 1.0 / 1.25 / 1.5 / 1.8) and `artifact_spawn_mult`
+  (1.5 / 1.0 / 0.8 / 0.65 / 0.5).
+- Config section `[anomalies]` and `[client] anomalyHaze`.
+- Original textures (`tools/texgen/phase3_anomalies.py`) and sounds (`tools/soundgen/anomalies.py`).
+- Movement: `MovementService.setExtraCarrySource` so artifacts (and later systems) can add carry weight.
+- GameTests: data complete, damage and beep math, life cycle, what triggers, bolts and mobs set anomalies off,
+  each anomaly's effects, gravity pull, the detector, artifact growth, field placement, belt rules, artifact
+  effects and anomaly resistance, and the two new difficulty levers.
+
+### NeoForge / 26.4 notes
+- `Feature` is an interface now: a feature is a record with `codec()` and `place(WorldGenLevel, ChunkGenerator,
+  RandomSource, BlockPos)`, its type registered in `Registries.FEATURE_TYPE` as a `MapCodec`.
+- Client registration of entity renderers and menu screens goes through `DependentDeferredRegister`
+  (`createEntityRenderers`, `createMenuScreens`); the old register events are gone.
+- `ParticleResources.SpriteParticleRegistration` is package-private, so a custom sprite particle can't be
+  registered from a mod; anomalies use vanilla particles.
+- `Entity.hurtMarked` is now the field `Entity.syncVelocity`; block entities save with `ValueOutput`/`ValueInput`;
+  `BlockBehaviour.Properties.isViewBlocking` takes four arguments; `PushReaction.BLOCK` is now `IMMOVEABLE`.
+- Network protocol version bumped to 3 (new payloads `detector`, `open_belt`).
+
+### Fixed after cold review
+- A bucket of water or lava could replace (delete) an anomaly; anomalies now refuse fluid replacement.
+- The gravity pull built up on players (their server-side velocity is stale and only decays), making it nearly
+  inescapable. The pull now goes on top of the movement the client last reported; new GameTest.
+- The belt can be opened with anomalies switched off, so worn artifacts can still be taken off.
+- Belt open requests are ignored while another screen is open and rate-limited to one per 10 ticks.
+- Gravity throw speed and the electric/acid effect levels moved from code to the data map (`effect_power`).
+- The detector no longer misses a valid anomaly when the closest remembered one was removed.
+- Taking an item out of the belt always re-syncs it; artifact attributes aren't recomputed every second
+  for artifacts without attribute changes; the belt row is mirrored only on the client.
+- The mob GameTest now uses the Static Nest and a helmeted zombie, so sunburn can't make it pass.
+
+### Choices made without the owner (overnight)
+- Artifact belt key is B; 3 working slots by default (5 at most).
+- Creative and spectator players don't set anomalies off (so building and testing is possible).
+- Artifacts grow inside an anomaly's field (at most one waiting at a time) and never despawn; about one per
+  30 minutes at Drifter.
+- Anomalies generate in the Overworld for now (config `generate`), since the Rift dimension is phase 4.
+- The detector works from either hand.
+- Anomaly damage and artifact growth got their own difficulty levers.
+- Heat distortion is a screen haze overlay plus vanilla particles, not a real refraction shader (see limits).
+- The belt drops on death like the inventory (kept with `keepInventory`).
+- Artifacts on the belt don't count toward carry weight.
+- Bolt throw speed (like a snowball, a bit faster) and its half-second cooldown are fixed item behaviour, not config.
+
+### Known limits
+- No true see-through heat distortion: 26.4 has no stable mod hook for a post shader on Vulkan, so close to an
+  anomaly the screen gets a tinted, scrolling haze instead.
+- Anomalies are blocks: a datapack or command can place them anywhere, but pistons and explosions can't move them.
+- Fake test players aren't in the level's entity list, so the GameTests drive player hits directly; the full
+  discharge path is tested on a mob.
+
+### Verified
+- `./gradlew build` and `./gradlew runGameTestServer` pass (39/39 GameTests).
+
+### Not verified here
+- Client visuals and sounds (particles, haze, beeps, belt screen) need an in-game check.
+
 ## 0.3.0: phase 2, realistic movement and carry weight (2026-12-18)
 
 Built on the same pinned versions as 0.1.0 (Minecraft 26.4, NeoForge 26.4.0.34-beta, ModDevGradle 2.0.151, Java 25).
