@@ -117,8 +117,7 @@ A separate profile keeps The_Zone's worlds and settings away from your normal Mi
 1. Close the game.
 2. Back up your worlds: copy the folder **C:\The_Zone\saves** somewhere safe. The_Zone is in early
    development, and a new version can break an old world.
-3. In **C:\The_Zone\mods**, delete the old `the_zone-*.jar` file and copy in the new one. If you played the older
-   version called Rift, also delete every `rift-*.jar` from your mods folders: Rift and The_Zone must not run together.
+3. In **C:\The_Zone\mods**, delete the old `the_zone-*.jar` file and copy in the new one.
 4. Only if Claude said the Minecraft or NeoForge version changed: run the new NeoForge installer
    from the link Claude gave you (as in step 4), then in the launcher edit the **The_Zone** installation
    and pick the new NeoForge version.

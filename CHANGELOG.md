@@ -17,11 +17,8 @@ Maintenance step (PLAN.md 3): the mod is renamed from Rift to The_Zone, at Maxim
 - Install guides use the launcher profile and game folder `The_Zone` (`C:\The_Zone`).
 
 ### Upgrade note
-- Worlds and configs made with Rift jars don't carry over: the mod's items, blocks and saved player data use the
-  old `rift:` ids, so they are dropped when such a world is opened with this version. Start a new world, and make
-  a fresh `The_Zone` profile (or rename `C:\Rift` to `C:\The_Zone` and point the profile at it). Delete every
-  `rift-*.jar` from the mods folder: Rift and The_Zone have different ids, so both would load. Custom key bindings
-  reset (they were saved as `key.rift.*`).
+- Worlds made with Rift builds don't carry over: their mod items, blocks and saved player data use the old
+  `rift:` ids. No Rift build was ever installed outside development, so nothing needs migrating.
 - Entries below this one keep the old names, as they were when written.
 
 ## 0.4.0: phase 3, anomalies and artifacts (2026-12-18)
